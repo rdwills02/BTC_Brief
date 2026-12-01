@@ -1,10 +1,27 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-01T14:09:20Z",
+  "generatedAt": "2026-12-01T15:20:00Z",
   "lastSuccessfulScanAt": "2026-12-01T14:09:20Z",
-  "coverage": "ok",
-  "coverageNote": null,
+  "coverage": "partial",
+  "coverageNote": "Headlines feed missing 3 of 83 coins (binancecoin, monad, near); BNB covered via other feed items.",
   "events": [
+    {
+      "eventId": "hyperliquid:etf-precursor:2026-11-19",
+      "revision": 1,
+      "cgId": "hyperliquid",
+      "symbol": "HYPE",
+      "headline": "Fidelity registers \"Fidelity Hyperliquid Fund\" as a Delaware statutory trust (first step toward a HYPE ETF; no SEC filing yet)",
+      "eventClass": "ETF precursor - Fidelity Hyperliquid Fund Delaware statutory trust",
+      "direction": "up",
+      "relevance": "Fidelity forming a HYPE fund vehicle (paperwork dated 2026-11-19) is a precursor to an ETP filing; not itself an SEC filing, so ETF timing is unconfirmed.",
+      "sourceUrl": "https://cryptobriefing.com/fidelity-hyperliquid-fund-delaware-trust/",
+      "sourceName": "Crypto Briefing",
+      "publishedAt": "2026-12-01T14:22:00Z",
+      "firstDetectedAt": "2026-12-01T15:20:00Z",
+      "materialUpdateAt": null,
+      "highlightUntil": "2026-12-02T15:20:00Z",
+      "evidence": "verified"
+    },
     {
       "eventId": "chainlink:etf-filing:2026-11-25",
       "revision": 1,
