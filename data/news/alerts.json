@@ -1,10 +1,27 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T23:08:00Z",
-  "lastSuccessfulScanAt": "2026-12-04T23:08:00Z",
+  "generatedAt": "2026-12-05T00:14:00Z",
+  "lastSuccessfulScanAt": "2026-12-05T00:14:00Z",
   "coverage": "ok",
   "coverageNote": null,
   "events": [
+    {
+      "eventId": "hyperliquid:etf-filing:2026-12-04",
+      "revision": 1,
+      "cgId": "hyperliquid",
+      "symbol": "HYPE",
+      "headline": "Fidelity files SEC Form S-1 for the Fidelity Hyperliquid Fund (proposed Nasdaq ticker FHYP), staking all HYPE",
+      "eventClass": "ETF filing - Fidelity Hyperliquid Fund Form S-1 (staking)",
+      "direction": "up",
+      "relevance": "Escalation from the Nov 19 Delaware trust to an actual SEC S-1 for a spot HYPE ETF from a top-tier issuer, with staking (adds HYPE demand/staking lock); preliminary, fees blank, no approval or launch date.",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/0002166612/000119312526488243/d158538ds1.htm",
+      "sourceName": "SEC EDGAR (S-1 dated Dec 4, 2026)",
+      "publishedAt": "2026-12-04T21:46:00Z",
+      "firstDetectedAt": "2026-12-05T00:14:00Z",
+      "materialUpdateAt": null,
+      "highlightUntil": "2026-12-06T00:14:00Z",
+      "evidence": "verified"
+    },
     {
       "eventId": "morpho:integration:2026-12-03",
       "revision": 1,
