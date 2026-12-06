@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T16:08:00Z",
-  "lastSuccessfulScanAt": "2026-12-06T16:08:00Z",
+  "generatedAt": "2026-12-06T17:10:00Z",
+  "lastSuccessfulScanAt": "2026-12-06T17:10:00Z",
   "coverage": "ok",
   "coverageNote": null,
   "events": [
@@ -122,6 +122,40 @@
       "firstDetectedAt": "2026-11-25T15:12:00Z",
       "materialUpdateAt": null,
       "highlightUntil": "2026-11-26T15:12:00Z",
+      "evidence": "verified"
+    },
+    {
+      "eventId": "binancecoin:network-upgrade:2026-12-07",
+      "revision": 1,
+      "cgId": "binancecoin",
+      "symbol": "BNB",
+      "headline": "BNB Chain schedules Jenner hardfork for mainnet Dec 7 (Payment Lane, millisecond timestamps, CAS20); contributor flags timestamp-handling flaw in BEP-706 sample code",
+      "eventClass": "network upgrade - Jenner hardfork mainnet date set",
+      "direction": "up",
+      "relevance": "Dated mainnet upgrade for BNB Chain: reserves 5% of block gas for BNB payment transfers and adds ms timestamps; sample-code flaw is a watch item.",
+      "sourceUrl": "https://www.hokanews.com/2026/11/bnb-chain-schedules-jenner-hardfork-for.html",
+      "sourceName": "Hokanews (citing The Defiant)",
+      "publishedAt": "2026-11-19T07:43:00Z",
+      "firstDetectedAt": "2026-11-19T12:24:00Z",
+      "materialUpdateAt": null,
+      "highlightUntil": "2026-11-20T12:24:00Z",
+      "evidence": "verified"
+    },
+    {
+      "eventId": "hyperliquid:regulatory-action:2026-11-18",
+      "revision": 1,
+      "cgId": "hyperliquid",
+      "symbol": "HYPE",
+      "headline": "Hong Kong SFC adds Hyperliquid to its suspicious virtual asset trading platform list (not licensed; suspected of operating/marketing to HK public)",
+      "eventClass": "regulatory action - HK SFC suspicious-platform listing",
+      "direction": "down",
+      "relevance": "Regulatory action naming Hyperliquid: warning only, no block or freeze reported, HK access impact unclear.",
+      "sourceUrl": "https://crypto.news/hong-kong-sfc-flags-hyperliquid-hype-price-outlook/",
+      "sourceName": "crypto.news",
+      "publishedAt": "2026-11-19T10:49:45Z",
+      "firstDetectedAt": "2026-11-19T12:24:00Z",
+      "materialUpdateAt": null,
+      "highlightUntil": "2026-11-20T12:24:00Z",
       "evidence": "verified"
     }
   ]
