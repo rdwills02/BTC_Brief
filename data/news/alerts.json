@@ -1,10 +1,27 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T12:10:00Z",
-  "lastSuccessfulScanAt": "2026-12-08T12:10:00Z",
+  "generatedAt": "2026-12-08T13:25:00Z",
+  "lastSuccessfulScanAt": "2026-12-08T13:25:00Z",
   "coverage": "ok",
   "coverageNote": null,
   "events": [
+    {
+      "eventId": "binancecoin:network-upgrade:2026-12-07",
+      "revision": 2,
+      "cgId": "binancecoin",
+      "symbol": "BNB",
+      "headline": "BNB Chain activates Jenner hardfork on BSC mainnet (Dec 8 2026 02:30 UTC): 5% payment lane, millisecond block time, CAS20 groundwork",
+      "eventClass": "network upgrade - Jenner hardfork live on mainnet",
+      "direction": "up",
+      "relevance": "Scheduled upgrade has now shipped; the payment lane (BEP-703) reserves 5% of block gas for payments, which supports BNB utility as a payments chain. Price had run into oversold support ahead of the fork; no official BNB Chain post reached.",
+      "sourceUrl": "https://piqmarkets.com/story/bnb-chain-activates-jenner-hardfork-on-bsc-mainnet",
+      "sourceName": "PiQMarkets (aggregated; also CoinGape, PrimeXBT, ad-hoc-news citing OnchainBeat)",
+      "publishedAt": "2026-12-08T11:37:03Z",
+      "firstDetectedAt": "2026-11-19T12:24:00Z",
+      "materialUpdateAt": "2026-12-08T13:25:00Z",
+      "highlightUntil": "2026-12-09T13:25:00Z",
+      "evidence": "credible-unconfirmed"
+    },
     {
       "eventId": "hyperliquid:etf-filing:2026-12-04",
       "revision": 1,
