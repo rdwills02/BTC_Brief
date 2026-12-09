@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T15:10:00Z",
-  "lastSuccessfulScanAt": "2026-12-09T15:10:00Z",
-  "coverage": "ok",
-  "coverageNote": null,
+  "generatedAt": "2026-12-09T16:10:00Z",
+  "lastSuccessfulScanAt": "2026-12-09T16:10:00Z",
+  "coverage": "partial",
+  "coverageNote": "Headlines feed could not fetch binancecoin and hyperliquid this hour; checked via web search instead.",
   "events": [
     {
       "eventId": "binancecoin:network-upgrade:2026-12-07",
@@ -122,23 +122,6 @@
       "firstDetectedAt": "2026-11-25T20:20:00Z",
       "materialUpdateAt": null,
       "highlightUntil": "2026-11-26T20:20:00Z",
-      "evidence": "verified"
-    },
-    {
-      "eventId": "hyperliquid:index-inclusion:2026-11-25",
-      "revision": 1,
-      "cgId": "hyperliquid",
-      "symbol": "HYPE",
-      "headline": "Franklin Crypto Index ETF to add Hyperliquid (HYPE) Dec 1 as CF Benchmarks index adds HYPE",
-      "eventClass": "fund/index inclusion",
-      "direction": "up",
-      "relevance": "Franklin Crypto Index ETF will buy HYPE on/about Dec 1, 2026 at index weight (weight not stated); new institutional ETF demand.",
-      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2033807/000207184426001935/draftezpz424b3nov2026.htm",
-      "sourceName": "SEC 424B3 Supplement No. 1 (Franklin Crypto Trust)",
-      "publishedAt": "2026-11-25T00:00:00Z",
-      "firstDetectedAt": "2026-11-25T15:12:00Z",
-      "materialUpdateAt": null,
-      "highlightUntil": "2026-11-26T15:12:00Z",
       "evidence": "verified"
     }
   ]
