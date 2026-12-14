@@ -1,7 +1,7 @@
-/* indicators-core.js - item 74 (+ item 75-A: computeWindow, block live rule): Radar's reproduction of the "Bret indicator pack" lines and signals.
+/* indicators-core.js - item 74 (+ item 75-A: computeWindow, block live rule): Radar's momentum-overlay lines and signals.
  * PURE: no DOM, no fetch, no storage. Display only - nothing here feeds a verdict, gate, score, order or capture file.
- * Consumed by radar.html (browser global `BretIndicators`) and by Node (require) for the tests.
- * Formula source: "Radar Assessment - Bret Indicator Pack Deep Dive - 2026-12-12", sections 16 and 18.
+ * Consumed by radar.html (browser global `RadarIndicators`) and by Node (require) for the tests.
+ * Formula source: local research notes.
  *
  * Input: candles = [{time, open, high, low, close}, ...] oldest first (the daily array the page already holds).
  * Every series returned is an array aligned 1:1 with `candles`; a bar with no value yet (warm-up) holds null.
@@ -317,5 +317,5 @@
     signalLinePro: signalLinePro, trendPro: trendPro, dynamicAtr: dynamicAtr, tsiPro: tsiPro, eriPro: eriPro, rsiPro: rsiPro, screenerArrow: screenerArrow, computeAll: computeAll, computeWindow: computeWindow, runStarts: runStarts, blockRemovedAt: blockRemovedAt
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  if (root) root.BretIndicators = api;
+  if (root) root.RadarIndicators = api;
 })(typeof window !== 'undefined' ? window : (typeof self !== 'undefined' ? self : null));
