@@ -1,4 +1,4 @@
-/* indicators-core.js - item 74: Radar's reproduction of the "Bret indicator pack" lines and signals.
+/* indicators-core.js - item 74 (+ item 75-A: computeWindow, block live rule): Radar's reproduction of the "Bret indicator pack" lines and signals.
  * PURE: no DOM, no fetch, no storage. Display only - nothing here feeds a verdict, gate, score, order or capture file.
  * Consumed by radar.html (browser global `BretIndicators`) and by Node (require) for the tests.
  * Formula source: "Radar Assessment - Bret Indicator Pack Deep Dive - 2026-12-12", sections 16 and 18.
@@ -17,7 +17,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = '74.1';
+  var VERSION = '75.2';
   var TSI_WEIGHTS = [0.27793, 0.31173, 0.21420, 0.11474, 0.05193, 0.02044, 0.00696, 0.00195, 0.00035, -0.00004, -0.00009, -0.00006, -0.00003, -0.00002];
 
   function isNum(x) { return typeof x === 'number' && isFinite(x); }
@@ -104,7 +104,7 @@
   }
 
   /* 2. Trend Pro: line = RMA(2*RMA(close,6) - RMA(close,13), 3). dir: +1 rising, -1 falling (a flat bar keeps the previous direction), null before two values exist.
-     Bells use the EMA9 signal (not Signal Line Pro's SMA9). */
+     Bells use the EMA9 signal (not Signal Line Pro's SMA9), and a cross test that tolerates a missing previous bar (see below). */
   function trendPro(candles) {
     var close = col(candles, 'close'), n = close.length, r6 = rma(close, 6), r13 = rma(close, 13), raw = nulls(n), i;
     for (i = 0; i < n; i++) if (r6[i] != null && r13[i] != null) raw[i] = 2 * r6[i] - r13[i];
@@ -118,7 +118,10 @@
     var m = macdLine(close), sigE = ema(m, 9), bells = [], armed = false;
     for (i = 1; i < n; i++) {
       if (m[i] == null || sigE[i] == null) { armed = false; continue; }
-      if (crossover(m, sigE, i)) {
+      /* item 75-A revision: the bell's cross is "MACD above its signal now and not above it on the previous bar", where a previous bar with no
+         value counts as "not above" (so the first bar that has both values can fire). Found on CAP, whose whole history is 170 bars: the original
+         draws a second bell on the first bar its EMA9 signal exists (2026-07-29). Wherever the previous bar has values this is exactly crossover(). */
+      if (m[i] > sigE[i] && !(m[i - 1] != null && sigE[i - 1] != null && m[i - 1] > sigE[i - 1])) {
         if (m[i] < 0) armed = true;
         else { armed = false; bells.push({ i: i, time: timeAt(candles, i), type: 'bell2' }); }
       }
@@ -187,7 +190,18 @@
      Arrows: K crosses back through 20 (up) / 80 (down), was at or beyond 10 / 90 within the previous 4 bars, close strictly inside the channel.
      ideal: the same with 3 / 97. Every ideal arrow is an arrow (ideal is a flag on the arrow event).
      Blocks: 3-bar fair value gaps whose middle bar's body exceeds 2 x the running mean of |close-open|/open over every candle supplied up to and including the bar that completes the gap.
-     opts.fullHistory true = the caller supplied the coin's whole history; otherwise every block carries approx:true. */
+     opts.fullHistory true = the caller supplied the coin's whole history; otherwise every block carries approx:true.
+     Item 75b - display rule measured on the original: a bullish block is live until a LATER bar's low < the block's bottom; a bearish block is
+     live until a later bar's high > the block's BOTTOM (the original compares against the bottom for both kinds; reproduced as is).
+     Every block carries removedI (index of the first removing bar, null while live), live (as of the last candle supplied) and the box span
+     boxFrom = t-1 ... boxTo = t+5 (t = i, the bar that completes the gap; boxTo may lie past the last candle). */
+  function blockRemovedAt(candles, b) {
+    for (var k = b.i + 1; k < candles.length; k++) {
+      var c = candles[k]; if (!c) continue;
+      if (b.type === 'bull' ? (isNum(c.low) && c.low < b.bottom) : (isNum(c.high) && c.high > b.bottom)) return k;
+    }
+    return null;
+  }
   function eriPro(candles, opts) {
     var close = col(candles, 'close'), n = close.length, K = sma(stochOf(close, 5), 3), mid = ema(close, 20), a = atr(candles, 10), upper = nulls(n), lower = nulls(n), i, k;
     for (i = 0; i < n; i++) if (mid[i] != null && a[i] != null) { upper[i] = mid[i] + a[i]; lower[i] = mid[i] - a[i]; }
@@ -211,7 +225,9 @@
       if (c.low > c0.high && c1.close > c0.high && body[i - 1] > thr) blocks.push({ i: i, time: c.time, startI: i - 2, startTime: c0.time, type: 'bull', bottom: c0.high, top: c.low, mid: (c0.high + c.low) / 2, approx: approx });
       else if (c.high < c0.low && c1.close < c0.low && -body[i - 1] > thr) blocks.push({ i: i, time: c.time, startI: i - 2, startTime: c0.time, type: 'bear', bottom: c.high, top: c0.low, mid: (c.high + c0.low) / 2, approx: approx });
     }
-    return { k: K, mid: mid, upper: upper, lower: lower, arrows: arrows, blocks: blocks, blocksApprox: approx };
+    var live = 0;
+    for (i = 0; i < blocks.length; i++) { var b = blocks[i]; b.removedI = blockRemovedAt(candles, b); b.live = b.removedI === null; b.boxFrom = b.i - 1; b.boxTo = b.i + 5; if (b.live) live++; }
+    return { k: K, mid: mid, upper: upper, lower: lower, arrows: arrows, blocks: blocks, blocksApprox: approx, liveCount: live };
   }
 
   /* 6. RSI PRO lines: line = EMA2 of Wilder RSI14; avg = SMA14 of that line. (Divergence circles are not reproduced.) */
@@ -233,10 +249,72 @@
     return { version: VERSION, n: candles.length, signalLine: signalLinePro(candles), trend: trendPro(candles), atr: dynamicAtr(candles), tsi: tsiPro(candles), eri: eriPro(candles, opts), rsi: rsiPro(candles), screener: screenerArrow(candles) };
   }
 
+  /* Item 75h: a run of events of the same type on consecutive bars keeps its first event only (one OB / OS mark per run). */
+  function runStarts(events) {
+    var out = [], prev = null;
+    for (var i = 0; i < (events || []).length; i++) { var e = events[i]; if (!(prev && prev.type === e.type && e.i === prev.i + 1)) out.push(e); prev = e; }
+    return out;
+  }
+
+  /* Item 75a: every indicator is computed on `full` (the whole cached daily history up to the window's last bar) and the result is returned in
+     the SAME structure as computeAll, re-indexed to `windowCandles` (matched by time): arrays are cut to the window, events carry the window
+     index in i (and the full-series index in fullI), events before the window are dropped.
+     window.prefix = number of full-series bars before the window's first bar. window.warmup = max(0, 60 - prefix) (opts.warmBars) is returned
+     for information only: NOTHING is suppressed because of it (revision 2026-12-13: a short cache is a young coin's whole history, and the
+     original draws its early signals too) - every event that computes is returned.
+     eri.blocks = blocks FORMED on a window bar (window indices; startI / boxFrom may be negative, boxTo may be >= n).
+     eri.boxes  = every block that is live as of the last bar and whose box t-1 ... t+5 intersects the window, including blocks formed before the
+                  window (window indices, so i may be negative).
+     eri.liveCount = number of live blocks in the whole series, drawn or not.
+     If the window is not a contiguous run of `full` (or `full` is empty) the indicators are computed on the window alone (window.source 'window'). */
+  function computeWindow(full, windowCandles, opts) {
+    var win = Array.isArray(windowCandles) ? windowCandles : [], n = win.length, i, src = 'full';
+    full = Array.isArray(full) ? full : [];
+    var WARM = (opts && isNum(opts.warmBars) && opts.warmBars >= 0) ? Math.floor(opts.warmBars) : 60, off = -1;
+    if (n && full.length >= n && win[0]) { for (i = full.length - n; i >= 0; i--) { if (full[i] && full[i].time === win[0].time) { off = i; break; } } }
+    if (off >= 0) { for (i = 0; i < n; i++) { if (!win[i] || !full[off + i] || full[off + i].time !== win[i].time) { off = -1; break; } } }
+    if (off < 0) { full = win; off = 0; src = 'window'; }
+    var D = computeAll(full, opts), prefix = off, warm = Math.min(n, Math.max(0, WARM - prefix));
+    function cut(a) { return a.slice(off, off + n); }
+    function evs(list) {
+      var out = [];
+      for (var k = 0; k < list.length; k++) {
+        var e = list[k], wi = e.i - off; if (wi < 0 || wi >= n) continue;
+        var c = {}; for (var key in e) c[key] = e[key]; c.i = wi; c.fullI = e.i; out.push(c);
+      }
+      return out;
+    }
+    function blk(b) {
+      var c = {}; for (var key in b) c[key] = b[key];
+      c.fullI = b.i; c.i = b.i - off; c.startI = b.startI - off; c.boxFrom = b.boxFrom - off; c.boxTo = b.boxTo - off; c.removedI = b.removedI === null ? null : b.removedI - off;
+      return c;
+    }
+    var blocks = [], boxes = [], live = 0;
+    for (i = 0; i < D.eri.blocks.length; i++) {
+      var b = D.eri.blocks[i], wi = b.i - off;
+      if (b.live) live++;
+      if (wi >= 0 && wi < n) blocks.push(blk(b));
+      if (b.live && b.boxTo >= off && b.boxFrom <= off + n - 1) boxes.push(blk(b));
+    }
+    var sk = cut(D.screener.k), sd = cut(D.screener.d), sdir = cut(D.screener.dir), last = null;
+    for (i = n - 1; i >= 0; i--) if (sdir[i] != null) { last = { i: i, time: timeAt(win, i), dir: sdir[i], k: sk[i], d: sd[i] }; break; }
+    return {
+      version: VERSION, n: n,
+      window: { n: n, fullN: full.length, prefix: prefix, warmup: warm, warmBars: WARM, source: src },
+      signalLine: { macd: cut(D.signalLine.macd), signal: cut(D.signalLine.signal), events: evs(D.signalLine.events) },
+      trend: { line: cut(D.trend.line), dir: cut(D.trend.dir), turns: evs(D.trend.turns), macd: cut(D.trend.macd), signalEma9: cut(D.trend.signalEma9), bells: evs(D.trend.bells) },
+      atr: { fast: cut(D.atr.fast), slow: cut(D.atr.slow), events: evs(D.atr.events) },
+      tsi: { x: cut(D.tsi.x), line: cut(D.tsi.line), signal: cut(D.tsi.signal), hull: cut(D.tsi.hull), state: cut(D.tsi.state), events: evs(D.tsi.events) },
+      eri: { k: cut(D.eri.k), mid: cut(D.eri.mid), upper: cut(D.eri.upper), lower: cut(D.eri.lower), arrows: evs(D.eri.arrows), blocks: blocks, boxes: boxes, blocksApprox: D.eri.blocksApprox, liveCount: live },
+      rsi: { rsi: cut(D.rsi.rsi), line: cut(D.rsi.line), avg: cut(D.rsi.avg) },
+      screener: { k: sk, d: sd, dir: sdir, last: last }
+    };
+  }
+
   var api = {
     VERSION: VERSION, TSI_WEIGHTS: TSI_WEIGHTS.slice(),
     sma: sma, ema: ema, rma: rma, wma: wma, highest: highest, lowest: lowest, stochOf: stochOf, trueRange: trueRange, atr: atr, rsi: rsi, macdLine: macdLine, hullMa: hullMa, atrTrail: atrTrail,
-    signalLinePro: signalLinePro, trendPro: trendPro, dynamicAtr: dynamicAtr, tsiPro: tsiPro, eriPro: eriPro, rsiPro: rsiPro, screenerArrow: screenerArrow, computeAll: computeAll
+    signalLinePro: signalLinePro, trendPro: trendPro, dynamicAtr: dynamicAtr, tsiPro: tsiPro, eriPro: eriPro, rsiPro: rsiPro, screenerArrow: screenerArrow, computeAll: computeAll, computeWindow: computeWindow, runStarts: runStarts, blockRemovedAt: blockRemovedAt
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.BretIndicators = api;

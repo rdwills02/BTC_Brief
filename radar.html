@@ -1537,6 +1537,7 @@ tr.pin-row td:first-child{box-shadow:inset 2px 0 0 #f5c542}
 .chart-expand-btn{position:absolute;top:8px;right:8px;z-index:5;background:rgba(30,32,53,.85);border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer}
 .chart-expand-btn:hover{color:var(--text);border-color:#7b6ef6}
 .chart-fs-btn{right:72px}/* item 52l */
+.chart-fit-btn{right:152px}/* item 75i */
 #detail-chart{width:100%;height:100%}
 /* Indicator Upgrades Group 5, item 1 (2026-09-21): 4-Day pattern-band overlay. Sits on top of
    the chart canvas (z-index above the chart's own canvas, below the legend/expand-btn chrome)
@@ -1774,7 +1775,7 @@ tr.pin-row td:first-child{box-shadow:inset 2px 0 0 #f5c542}
       <button class="close-btn" id="close-btn">x</button>
     </div>
     <div class="detail-body">
-      <div class="pane-sticky"><button class="chart-expand-btn" id="chart-expand-btn" type="button">Expand</button><button class="chart-expand-btn chart-fs-btn" id="chart-fs-btn" type="button" title="Chart full screen; the depth controls and panels stay beneath it">Full screen</button><!-- item 52l --></div>
+      <div class="pane-sticky"><button class="chart-expand-btn" id="chart-expand-btn" type="button">Expand</button><button class="chart-expand-btn chart-fs-btn" id="chart-fs-btn" type="button" title="Chart full screen; the depth controls and panels stay beneath it">Full screen</button><!-- item 52l --><button class="chart-expand-btn chart-fit-btn" id="chart-fit-btn" type="button" aria-pressed="false" title="Fit: plan - the price scale also makes room for the rails, target, stop and invalidation. Click for Fit: candles (scale to the candles in view only).">Fit: plan</button><!-- item 75i --></div>
       <div class="chart-wrap" id="chart-wrap">
         <div class="chart-legend">
           <div class="legend-item"><div class="legend-dot" style="background:var(--bull)"></div><span>Support</span></div>
@@ -4655,9 +4656,9 @@ function pane52nTradeHTML(r, rs, fl) {
   return h;
 }
 function pane52nBuild(o, panel) {
-  var hd = o.header, ex = pane52nQ('chart-expand-btn'), fs = pane52nQ('chart-fs-btn'), cl = pane52nQ('close-btn');
+  var hd = o.header, ex = pane52nQ('chart-expand-btn'), fs = pane52nQ('chart-fs-btn'), cl = pane52nQ('close-btn'), ft = pane52nQ('chart-fit-btn');   /* item 75i: ft */
   o.act = document.createElement('div'); o.act.className = 'p3-actions'; o.actHome = ex ? ex.parentNode : null; o.fsText = fs ? fs.textContent : '';
-  [ex, fs, cl].forEach(function (b) { if (b) o.act.appendChild(b); });
+  [ft, ex, fs, cl].forEach(function (b) { if (b) o.act.appendChild(b); });
   if (fs) { fs.textContent = '⛶'; fs.setAttribute('aria-label', 'Chart full screen'); }
   hd.appendChild(o.act);
   o.kn = document.createElement('span'); o.kn.id = 'dp-keynews'; o.kn.className = 'p3-kn'; o.kn.hidden = true; o.kn.setAttribute('role', 'button'); o.kn.setAttribute('tabindex', '0');
@@ -4674,7 +4675,7 @@ function pane52nRestore(o) {
   var fs = pane52nQ('chart-fs-btn'), ex = pane52nQ('chart-expand-btn'), cl = pane52nQ('close-btn');
   if (o.nobs) { try { o.nobs.disconnect(); } catch (e) {} o.nobs = null; }
   if (fs) { fs.textContent = o.fsText || 'Full screen'; fs.removeAttribute('aria-label'); }
-  if (o.actHome) { if (ex) o.actHome.appendChild(ex); if (fs) o.actHome.appendChild(fs); }
+  if (o.actHome) { if (ex) o.actHome.appendChild(ex); if (fs) o.actHome.appendChild(fs); var ft75 = pane52nQ('chart-fit-btn'); if (ft75) o.actHome.appendChild(ft75);   /* item 75i */ }
   if (cl && o.header) o.header.appendChild(cl);
   [o.act, o.kn, o.foot].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); });
   o.strip.classList.remove('p3-strip-in');
@@ -5118,6 +5119,7 @@ async function openDetail(r) {
     var entry = await boardFetchCandles(r);
     if (selectedKey !== null && selectedKey !== openedKey) return;   // the panel moved to a different coin while this was in flight
     if (entry && entry.candles) {
+      try { if (entry.full) Object.defineProperty(r, 'candlesFull', { value: entry.full, enumerable: false, configurable: true, writable: true }); } catch (e75) {}   /* item 75a */
       // 17-H Amendment A: re-run boardRowFor() with the fetched candles attached to researchDaily - the EXACT same
       // path 17-H took when candles were inline (synchronous refit, boardFitMatches tolerance, every field copied
       // from the refit) - so the row ends up byte-identical to 17-H's rendering, not a fresh approximation of it.
@@ -5232,12 +5234,14 @@ async function openDetail(r) {
     // already console.warn'd the reason with this coin's cgId. The row itself stays exactly as rendered above;
     // only the chart pane is affected.
     if(detailChart){detailChart.remove();detailChart=null;}
+    try { bret75Teardown(); } catch (e75) {}   /* item 75h */
     document.getElementById('detail-chart').innerHTML = '<div class="state-view" style="height:100%"><div class="state-title">Candles unavailable</div><div class="state-sub">Could not load this coin\'s candle window from data/cache.</div></div>';
   } else {
     // Cached candidate - chart-only geometry (candles/pivotLows/supSlope/supIntercept)
     // isn't retained in the localStorage cache to keep it small. Re-run a scan this
     // session to view the chart, per Ryan's 2026-07-03 call to keep the cache lean.
     if(detailChart){detailChart.remove();detailChart=null;}
+    try { bret75Teardown(); } catch (e75) {}   /* item 75h */
     document.getElementById('detail-chart').innerHTML = '<div class="state-view" style="height:100%"><div class="state-title">No chart for cached data</div><div class="state-sub">Run scan for a fresh session to view this coin\'s chart.</div></div>';
   }
 }
@@ -5462,6 +5466,7 @@ function buildChart(r) {
     timeScale:{borderColor:'#1e2035',timeVisible:true,rightOffset:RESEARCH_MODE_UI?16:3}
   });
   detailChart=chart;
+  try { bret75Track(chart); } catch (e75) {}   /* item 75i: records the series added to this chart; changes nothing by itself */
   // G1 (Remediation spec, 2026-09-22): priceFormat precision keyed off the coin's own price -
   // see pricePrecision()'s own comment. Without this the axis/tooltip fall back to the library
   // default (2dp, minMove 0.01), which is why every sub-cent coin's axis used to read "0.02".
@@ -5604,22 +5609,28 @@ function buildChart(r) {
    - One chip per indicator in a "Bret indicators" row under the chart; every chip is OFF by default; the on/off set
      is kept in sessionStorage (BRET74_KEY) - the same store the depth / fib layer toggles use (rd52n.layers).
    - With every chip off this code adds no series, no subscription and changes no chart option.
-   - Lower panes (Signal Line, TSI PRO, RSI PRO) are overlay price scales inside the SAME chart, stacked at the
-     bottom with scaleMargins (lightweight-charts 4.1.1 has no native panes): one time axis and one crosshair, so
-     nothing can drift out of sync, and Expand / Full screen / resize carry them with no extra code.
+   - Item 75-A (2026-12-13): indicators are computed on the full cached daily series and re-indexed to the window
+     (BretIndicators.computeWindow); nothing is shaded or suppressed for a short history - the readout notes it.
+   - Lower panes (Signal Line, TSI PRO, RSI PRO) are separate chart instances stacked directly under the price chart,
+     inside the same host (#chart-wrap), each with its own right axis; the time axis and the crosshair are synced
+     both ways, and Expand / Full screen carry them because they live in the host (item 75h).
+   - ATR fill, ERI block boxes, bells and the TSI zones / dots are painted by a series primitive (canvas), never by
+     extra series, so they cannot move the price scale or add time points.
+   - "Fit: plan | Fit: candles" (item 75i) is at the end of this block.
    - Daily candles only: on a 4-day chart the chips are shown disabled and nothing is drawn (no silent resampling). */
 var BRET74_KEY = 'radar.bret74.chips';
+var BRET75_FIT_KEY = 'radar.fit75';
+var BRET75_PANE_H = 170, BRET75_PANE_H_FS = 200, BRET75_PRICE_MIN_FS = 320, BRET75_WARM = 60, BRET75_FIT_MARGIN = [0.04, 0.08];
 var BRET74_NOTE = "Radar's reproduction of the indicator, checked against the original - not the original itself.";
 var BRET74_DEFS = [
   { key: 'trend', label: 'Trend Pro', lower: false, tip: 'Trend Pro: a slow trend line on the price chart (a Hull-style average built from Wilder averages), green while it rises and red while it falls. Bells: 🔔 = MACD crossed above its 9-bar EMA signal below zero and the close then rose above the close 4 bars earlier; 🛎 = the same cross at or above zero (this second bell matches the original on about 93% of cases).' },
-  { key: 'atr', label: 'Dynamic ATR', lower: false, tip: 'Dynamic ATR: two ratcheting trailing stops. Thick line = slow trail (3 x ATR 10); thin line = fast trail (0.5 x ATR 5). Entry = the fast trail moves above the slow one; Exit = it moves below.' },
-  { key: 'eri', label: 'ERI PRO', lower: false, tip: 'ERI PRO: arrows where a 5-bar closes-only stochastic turns back up through 20 (or down through 80) after being deep (10 / 90; the stronger "ideal" arrows after 3 / 97) with the close inside the Keltner channel (EMA 20 +/- 1 x ATR 10, drawn dashed). Shaded blocks = price gaps left by an unusually large candle, split at the midpoint; blocks are approximate here because the size threshold uses only the candles this page holds, not the coin\'s full history.' },
+  { key: 'atr', label: 'Dynamic ATR', lower: false, tip: 'Dynamic ATR: two ratcheting trailing stops. Solid line = slow trail (3 x ATR 10); lighter line = fast trail (0.5 x ATR 5). Both are green and the area between them is shaded green while the fast trail is above the slow one (long), red while below (short). Entry = the fast trail moves above the slow one; Exit = it moves below. The original\'s special yellow / blue candles are not drawn.' },
+  { key: 'eri', label: 'ERI PRO', lower: false, tip: 'ERI PRO: arrows where a 5-bar closes-only stochastic turns back up through 20 (or down through 80) after being deep (10 / 90; the stronger "ideal" arrows after 3 / 97) with the close inside the Keltner channel (EMA 20 +/- 1 x ATR 10, drawn dashed). Boxes = price gaps left by an unusually large candle that are still live (bullish green, bearish red), drawn from the bar before the gap formed to 5 bars after it and split at the midpoint; a block is removed, and no longer drawn, once price trades back through its bottom. Blocks are approximate: the cached history may not reach the coin\'s first bar and the size test uses a whole-history mean.' },
   { key: 'sig', label: 'Signal Line', lower: true, tip: 'Signal Line Pro (own pane): MACD (EMA 12 - EMA 26) and its signal, a 9-bar SIMPLE average of MACD. Dots mark where MACD crosses the signal (green up, red down).' },
-  { key: 'tsi', label: 'TSI PRO', lower: true, tip: 'TSI PRO (own pane, 0-100): a smoothed 14-bar closes-only stochastic and its 3-bar EMA signal, with bands at 20 and 80. The strip at the bottom is green when the line is above its signal and the Hull MA 13 is rising, red when below and falling. OS = green under 20 (oversold alert); OB = red over 80 (overbought alert).' },
+  { key: 'tsi', label: 'TSI PRO', lower: true, tip: 'TSI PRO (own pane, 0-100): a smoothed 14-bar closes-only stochastic and its 3-bar EMA signal, with lines at 20 and 80 and shaded zones under 20 and over 80. A dot on the line is green when the line is above its signal and the Hull MA 13 is rising, red when below and falling. OS = green under 20 (oversold alert); OB = red over 80 (overbought alert); a run of consecutive alert bars is marked once, at its first bar.' },
   { key: 'rsi', label: 'RSI PRO', lower: true, tip: 'RSI PRO lines (own pane, 0-100): a lightly smoothed RSI 14 (2-bar EMA) and its 14-bar simple average, with levels at 30 / 50 / 70. The original\'s divergence circles are not reproduced.' },
   { key: 'scr', label: 'Screener D', lower: false, tip: 'Radar Screener arrow, daily only: StochRSI (14, 14, 3, 3) - up when K is above D. Shown as a "D" badge next to the price in the pane header. The weekly, 4h and 1h arrows are not shown (this page holds daily candles only).' }
 ];
-var BRET74_MAX_BLOCKS = 12;
 var bret74Mount = null;   // the mount on the live detail chart (one at a time, like detailChart)
 function bret74Read() {
   var v = {};
@@ -5636,13 +5647,17 @@ function bret74Css() {
     '.bret74-chip{font:inherit;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;border:1px solid var(--border2,#3a3e5a);background:transparent;color:var(--text2,#c5c9d8);cursor:pointer}' +
     '.bret74-chip:hover{border-color:#7b6ef6}.bret74-chip.on{background:rgba(123,110,246,.22);border-color:#7b6ef6;color:var(--text,#e6e8f0)}' +
     '.bret74-chip:disabled{opacity:.45;cursor:not-allowed}' +
-    '.bret74-read{flex:1 1 100%;font-size:10px;line-height:1.5;color:var(--text2,#c5c9d8);min-height:0}.bret74-read:empty{display:none}.bret74-read span{margin-right:10px;white-space:nowrap}.bret74-read .g{color:#2fd3a0}.bret74-read .r{color:#ff7a88}.bret74-read .m{color:var(--muted,#9aa3b2)}' +
-    '.bret74-layer{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:4}' +
-    '.bret74-sep{position:absolute;left:0;right:0;height:0;border-top:1px solid rgba(157,163,180,.35)}' +
-    '.bret74-lab{position:absolute;left:8px;font-size:9px;font-weight:600;color:var(--muted,#9aa3b2);background:rgba(11,12,20,.7);padding:0 4px;border-radius:2px;pointer-events:auto;cursor:help}' +
+    '.bret74-read{flex:1 1 100%;font-size:11px;line-height:1.5;color:var(--text2,#c5c9d8);min-height:0}.bret74-read:empty{display:none}.bret74-read span{margin-right:10px;white-space:nowrap}.bret74-read .g{color:#2fd3a0}.bret74-read .r{color:#ff7a88}.bret74-read .m{color:var(--muted,#9aa3b2)}' +
+    '.bret75-panes{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--bg,#0b0c14)}' +
+    '.bret75-pane{position:relative;width:100%;overflow:hidden}.bret75-pane-chart{width:100%;height:100%}' +
+    '.bret75-pane::before{content:"";position:absolute;left:0;right:0;top:0;height:0;border-top:1px solid rgba(157,163,180,.35);z-index:4;pointer-events:none}' +
+    '.bret75-edge{position:absolute;left:50%;transform:translateX(-50%);z-index:4;pointer-events:auto;cursor:help;font-size:11px;font-weight:600;line-height:18px;padding:0 8px;border-radius:3px;background:rgba(20,22,38,.9);border:1px solid var(--border2,#3a3e5a);color:var(--text2,#c5c9d8);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}' +
+    '.bret74-lab{position:absolute;left:8px;top:3px;z-index:4;font-size:11px;font-weight:600;color:var(--muted,#9aa3b2);background:rgba(11,12,20,.7);padding:0 4px;border-radius:2px;pointer-events:auto;cursor:help}' +
     '.bret74-scr{display:inline-block;margin-top:2px;font-size:10px;font-weight:700;padding:0 6px;border-radius:3px;border:1px solid var(--border2,#3a3e5a);cursor:help}.bret74-scr.up{color:#2fd3a0;border-color:rgba(47,211,160,.55)}.bret74-scr.dn{color:#ff7a88;border-color:rgba(255,92,108,.55)}' +
-    '#chart-wrap.bret74-n1{height:340px}#chart-wrap.bret74-n2{height:420px}#chart-wrap.bret74-n3{height:500px}' +
-    '#chart-wrap.expanded.bret74-n1{height:640px}#chart-wrap.expanded.bret74-n2{height:720px}#chart-wrap.expanded.bret74-n3{height:800px}';
+    /* item 75i: each lower pane adds 170 px under the price chart, which keeps its own 260 / 560 px (in full screen the host is sized by the overlay and the panes are 200 px) */
+    '#chart-wrap.bret74-n1{height:430px}#chart-wrap.bret74-n2{height:600px}#chart-wrap.bret74-n3{height:770px}' +
+    '#chart-wrap.expanded.bret74-n1{height:730px}#chart-wrap.expanded.bret74-n2{height:900px}#chart-wrap.expanded.bret74-n3{height:1070px}' +
+    '#chart-wrap.bret74-n1,#chart-wrap.bret74-n2,#chart-wrap.bret74-n3,#chart-wrap.bret75-nt{transition:none}';
   document.head.appendChild(st);
 }
 /* the chip row: created once, kept directly under #chart-wrap. Its class starts with "rd52-" on purpose: the full-screen
@@ -5678,13 +5693,16 @@ function bret74IsDaily(candles) {
 }
 /* called at the end of buildChart (after the depth mount), once per chart build */
 function bret74Attach(chart, cs, r, container) {
+  try { bret75Teardown(); } catch (e) {}
   bret74Mount = null;
+  try { bret75FitAttach(chart, cs, r, container); } catch (e) {}   /* item 75i: Fit toggle (touches nothing while "Fit: plan" is selected) */
   if (!window.BretIndicators || !chart || !cs || !r || !container || !container.parentNode) return null;
   bret74Css();
   var wrap = container.parentNode;
   wrap.classList.remove('bret74-n1', 'bret74-n2', 'bret74-n3');
   bret74Bar(wrap);
-  var m = { chart: chart, cs: cs, r: r, container: container, wrap: wrap, candles: r.candles || [], daily: bret74IsDaily(r.candles), state: bret74Read(), data: null, parts: {}, marks: {}, hi: null, lo: null, layer: null, orig: null, sub: null, ro: null, idx: null, pp: pricePrecision(r.price) };
+  var m = { chart: chart, cs: cs, r: r, container: container, wrap: wrap, candles: r.candles || [], daily: bret74IsDaily(r.candles), state: bret74Read(), data: null, parts: {}, hi: null, lo: null, sub: null, ro: null, idx: null, pp: pricePrecision(r.price),
+    panes: {}, nPanes: 0, panesEl: null, prim: null, fs: false, syncing: 0, lead: null, xsync: false, hover: {}, active: null, guard: false, applyOrig: chart.applyOptions, applyOwn: Object.prototype.hasOwnProperty.call(chart, 'applyOptions'), onRange: null, raf: 0, minW: false, tsHidden: false, dead: false };
   bret74Mount = m;
   bret74Chips(m.state, m.daily);
   var rd = document.getElementById('bret74-read'); if (rd) rd.innerHTML = m.daily ? '' : '<span class="m">daily candles only - this chart is on ' + (m.candles.length < 2 ? 'too few' : 'non-daily') + ' bars, so the Bret indicators are not drawn</span>';
@@ -5694,7 +5712,7 @@ function bret74Attach(chart, cs, r, container) {
   bret74Sync(m);
   return m;
 }
-function bret74Live(m) { return !!m && m === bret74Mount && m.chart === detailChart; }
+function bret74Live(m) { return !!m && !m.dead && m === bret74Mount && m.chart === detailChart; }
 function bret74Toggle(key) {
   var m = bret74Mount, state = m ? m.state : bret74Read();
   if (m && !m.daily) return;
@@ -5704,7 +5722,22 @@ function bret74Toggle(key) {
   try { if (state[key]) bret74Draw(m, key); else bret74Undraw(m, key); } catch (e) { try { console.warn('item 74: ' + key + ' failed: ' + (e && e.message)); } catch (e2) {} }
   bret74Sync(m);
 }
-function bret74Data(m) { if (!m.data) m.data = BretIndicators.computeAll(m.candles, { fullHistory: false }); return m.data; }
+/* item 75a: the full cached daily series (every ohlcDaily bar up to the window's last bar) kept by boardFetchCandles on the cache entry and on the row */
+function bret75Full(r) {
+  var f = null;
+  try { f = r && r.candlesFull; if (!f && r && r.cgId && typeof CANDLE_CACHE !== 'undefined' && CANDLE_CACHE[r.cgId]) f = CANDLE_CACHE[r.cgId].full; } catch (e) {}
+  return Array.isArray(f) && f.length ? f : null;
+}
+/* item 75a: indicators run on the full series and are re-indexed to the 150-bar window; with no full series on hand the window itself is used
+   (computeWindow(window, window) = computeAll(window)). Nothing is shaded or suppressed for a short history (revision 2026-12-13: a short
+   cache is a young coin's whole history and the original draws its early signals); the readout only notes how far back the history goes. */
+function bret74Data(m) {
+  if (!m.data) {
+    var full = bret75Full(m.r);
+    m.data = BretIndicators.computeWindow(full || m.candles, m.candles, { fullHistory: false, warmBars: BRET75_WARM });
+  }
+  return m.data;
+}
 function bret74Line(m, arr, colorFn) {
   var c = m.candles, out = new Array(c.length);
   for (var i = 0; i < c.length; i++) { if (arr[i] == null) out[i] = { time: c[i].time }; else { out[i] = { time: c[i].time, value: arr[i] }; if (colorFn) { var col = colorFn(i); if (col) out[i].color = col; } } }
@@ -5712,7 +5745,81 @@ function bret74Line(m, arr, colorFn) {
 }
 function bret74Opts(o) { var b = { priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }; for (var k in o) b[k] = o[k]; return b; }
 function bret74Fix100() { return { priceRange: { minValue: 0, maxValue: 100 } }; }
-/* candle-anchored markers (bells, Entry / Exit, ERI arrows) ride on two invisible carrier series (the highs and the lows), never on the
+/* Signal Line pane: auto-scaled, symmetric around 0 */
+function bret75Sym(orig) {
+  var a = orig(); if (!a || !a.priceRange) return a;
+  var M = Math.max(Math.abs(a.priceRange.minValue), Math.abs(a.priceRange.maxValue)); if (!(M > 0)) return a;
+  return { priceRange: { minValue: -M, maxValue: M }, margins: a.margins };
+}
+/* Dynamic ATR state per bar: +1 long while the fast trail is above the slow one, -1 short while below (an exact tie keeps the previous state) */
+function bret75AtrState(D) {
+  var f = D.atr.fast, s = D.atr.slow, out = new Array(f.length), prev = null;
+  for (var i = 0; i < f.length; i++) { if (f[i] == null || s[i] == null) { out[i] = null; continue; } prev = f[i] > s[i] ? 1 : f[i] < s[i] ? -1 : prev; out[i] = prev; }
+  return out;
+}
+/* a canvas primitive (lightweight-charts 4.1 series primitive): drawBottom is painted under the series, drawTop over them; it is never part of autoscale */
+function bret75Prim(drawBottom, drawTop) {
+  var req = null;
+  function view(z, fn) {
+    var rend = { draw: function (target) { try { target.useMediaCoordinateSpace(function (sc) { fn(sc.context, sc.mediaSize); }); } catch (e) {} } };
+    return { zOrder: function () { return z; }, renderer: function () { return rend; } };
+  }
+  var views = []; if (drawBottom) views.push(view('bottom', drawBottom)); if (drawTop) views.push(view('top', drawTop));
+  return { paneViews: function () { return views; }, updateAllViews: function () {}, attached: function (p) { req = p && p.requestUpdate; }, detached: function () { req = null; }, update: function () { try { if (req) req(); } catch (e) {} } };
+}
+/* logical index of the window's first candle on a chart (0 unless a series on that chart starts earlier) */
+function bret75Base(chart, t0) {
+  try { var ts = chart.timeScale(), x = ts.timeToCoordinate(t0); if (x == null) return 0; var l = ts.coordinateToLogical(x); return (typeof l === 'number' && isFinite(l)) ? l : 0; } catch (e) { return 0; }
+}
+/* x pixel of window bar i (bar centre) on a chart; i may be negative or past the last bar */
+function bret75X(chart, base, i) { try { var x = chart.timeScale().logicalToCoordinate(base + i); return (typeof x === 'number' && isFinite(x)) ? x : null; } catch (e) { return null; } }
+/* price-pane drawing: Dynamic ATR fill, ERI block boxes (under the candles); bells (over them) */
+function bret75PriceBottom(m, ctx, size) {
+  if (!bret74Live(m)) return;
+  var D = bret74Data(m), ch = m.chart, cs = m.cs, base = bret75Base(ch, m.candles[0].time), n = m.candles.length, i;
+  var Y = function (p) { var y = cs.priceToCoordinate(p); return (typeof y === 'number' && isFinite(y)) ? y : null; };
+  if (m.parts.atr) {
+    var st = m.parts.atr.st, f = D.atr.fast, s = D.atr.slow;
+    for (i = 1; i < n; i++) {
+      if (f[i] == null || s[i] == null || f[i - 1] == null || s[i - 1] == null || st[i] == null) continue;
+      var xa = bret75X(ch, base, i - 1), xb = bret75X(ch, base, i), y1 = Y(f[i - 1]), y2 = Y(f[i]), y3 = Y(s[i]), y4 = Y(s[i - 1]);
+      if (xa == null || xb == null || y1 == null || y2 == null || y3 == null || y4 == null) continue;
+      ctx.fillStyle = st[i] === 1 ? 'rgba(47,211,160,.13)' : 'rgba(255,92,108,.13)';
+      ctx.beginPath(); ctx.moveTo(xa, y1); ctx.lineTo(xb, y2); ctx.lineTo(xb, y3); ctx.lineTo(xa, y4); ctx.closePath(); ctx.fill();
+    }
+  }
+  if (m.parts.eri) {
+    (D.eri.boxes || []).forEach(function (b) {
+      var x0 = bret75X(ch, base, b.boxFrom), x1 = bret75X(ch, base, b.boxTo), yb = Y(b.bottom), ym = Y(b.mid), yt = Y(b.top);
+      if (x0 == null || x1 == null || yb == null || ym == null || yt == null) return;
+      var rgb = b.type === 'bull' ? '47,211,160' : '255,92,108', w = x1 - x0;
+      ctx.fillStyle = 'rgba(' + rgb + ',.16)'; ctx.fillRect(x0, Math.min(yb, ym), w, Math.abs(yb - ym));
+      ctx.fillStyle = 'rgba(' + rgb + ',.30)'; ctx.fillRect(x0, Math.min(ym, yt), w, Math.abs(ym - yt));
+      ctx.strokeStyle = 'rgba(' + rgb + ',.75)'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(x0) + 0.5, Math.round(Math.min(yb, yt)) + 0.5, Math.round(w), Math.round(Math.abs(yb - yt)));
+      ctx.beginPath(); ctx.moveTo(x0, Math.round(ym) + 0.5); ctx.lineTo(x1, Math.round(ym) + 0.5); ctx.stroke();
+    });
+  }
+}
+/* how far the library's own "above bar" markers on window bar i reach above the high (its stacking rule), so a bell is drawn clear of them */
+function bret75AboveReach(m, i, bs) {
+  var sh = Math.min(Math.max(bs, 12), 30), mar = Math.max(sh * 0.1, 3), off = mar, list = m.above || [], t = m.candles[i].time;
+  for (var k = 0; k < list.length; k++) if (list[k].time === t) off += Math.ceil(sh) * Math.max(list[k].size || 1, 0) + mar + (list[k].text ? 12 * 1.2 : 0);
+  return off;
+}
+function bret75PriceTop(m, ctx, size) {
+  if (!bret74Live(m) || !m.parts.trend) return;
+  var D = bret74Data(m), ch = m.chart, base = bret75Base(ch, m.candles[0].time), px = m.fs ? 17 : 14;
+  var xa = bret75X(ch, base, 0), xb = bret75X(ch, base, 1), bs = (xa != null && xb != null) ? Math.abs(xb - xa) : 6;
+  ctx.save(); ctx.font = px + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  D.trend.bells.forEach(function (e) {
+    var c = m.candles[e.i]; if (!c) return;
+    var x = bret75X(ch, base, e.i), y = m.cs.priceToCoordinate(c.high); if (x == null || typeof y !== 'number' || !isFinite(y)) return;
+    y = Math.max(px + 2, y - bret75AboveReach(m, e.i, bs));
+    ctx.fillStyle = e.type === 'bell' ? '#f5c542' : '#d9a441'; ctx.fillText(e.type === 'bell' ? '🔔' : '🛎', x, y);
+  });
+  ctx.restore();
+}
+/* candle-anchored markers (Entry / Exit, ERI arrows) ride on two invisible carrier series (the highs and the lows), never on the
    candlestick series: the page's own code replaces that series' whole marker list on every pattern toggle. */
 function bret74Carriers(m) {
   if (m.hi) return;
@@ -5721,125 +5828,280 @@ function bret74Carriers(m) {
   m.hi.setData(m.candles.map(function (c) { return { time: c.time, value: c.high }; }));
   m.lo.setData(m.candles.map(function (c) { return { time: c.time, value: c.low }; }));
 }
+/* item 75i: marks one size step larger than item 74 drew them, one more in full screen (bells are text: 14 px, 17 px in full screen) */
 function bret74Marks(m) {
-  var above = [], below = [], any = false;
-  for (var k in m.marks) { any = true; above = above.concat(m.marks[k].above || []); below = below.concat(m.marks[k].below || []); }
-  if (!any) { if (m.hi) { m.chart.removeSeries(m.hi); m.chart.removeSeries(m.lo); m.hi = m.lo = null; } return; }
+  var D = bret74Data(m), above = [], below = [], G = '#2fd3a0', R = '#ff7a88', k = m.fs ? 1 : 0;
+  var mk = function (e, pos, color, shape, text, size) { return { time: e.time, position: pos, color: color, shape: shape, text: text, size: size }; };
+  if (m.parts.atr) D.atr.events.forEach(function (e) { if (e.type === 'exit') above.push(mk(e, 'aboveBar', R, 'arrowDown', 'Exit', 2 + k)); else below.push(mk(e, 'belowBar', G, 'arrowUp', 'Entry', 2 + k)); });
+  if (m.parts.eri) D.eri.arrows.forEach(function (e) {
+    if (e.type === 'down') above.push(e.ideal ? mk(e, 'aboveBar', '#ff4d5e', 'arrowDown', 'ERI★', 3 + k) : mk(e, 'aboveBar', 'rgba(255,122,136,.6)', 'arrowDown', 'ERI', 2 + k));
+    else below.push(e.ideal ? mk(e, 'belowBar', '#00e0a0', 'arrowUp', 'ERI★', 3 + k) : mk(e, 'belowBar', 'rgba(47,211,160,.6)', 'arrowUp', 'ERI', 2 + k));
+  });
+  m.above = above;
+  if (!above.length && !below.length) { if (m.hi) { try { m.chart.removeSeries(m.hi); m.chart.removeSeries(m.lo); } catch (e) {} m.hi = m.lo = null; } return; }
   bret74Carriers(m);
   var byT = function (a, b) { return a.time - b.time; };
   m.hi.setMarkers(above.sort(byT)); m.lo.setMarkers(below.sort(byT));
 }
+/* lower-pane markers: Signal Line cross dots; TSI one OB / OS mark per run of consecutive bars, placed on the inner side of the line so it stays inside the pane */
+function bret75PaneMarks(m) {
+  var D = bret74Data(m), G = '#2fd3a0', R = '#ff7a88', k = m.fs ? 1 : 0, p;
+  if ((p = m.panes.sig)) p.main.setMarkers(D.signalLine.events.map(function (e) { return { time: e.time, position: 'inBar', color: e.type === 'crossUp' ? G : R, shape: 'circle', text: '', size: 1 + k }; }));
+  if ((p = m.panes.tsi)) p.main.setMarkers(BretIndicators.runStarts(D.tsi.events).map(function (e) { return e.type === 'oversold' ? { time: e.time, position: 'aboveBar', color: G, shape: 'arrowUp', text: 'OS', size: 1 + k } : { time: e.time, position: 'belowBar', color: R, shape: 'arrowDown', text: 'OB', size: 1 + k }; }));
+}
 function bret74Draw(m, key) {
   if (m.parts[key]) return;
-  var D = bret74Data(m), ch = m.chart, c = m.candles, S = [], pf = { type: 'price', precision: m.pp, minMove: Math.pow(10, -m.pp) }, p2 = { type: 'price', precision: 2, minMove: 0.01 };
-  var G = '#2fd3a0', R = '#ff7a88';
-  var mk = function (e, pos, color, shape, text, size) { return { time: e.time, position: pos, color: color, shape: shape, text: text, size: size }; };
+  var D = bret74Data(m), ch = m.chart, S = [], pf = { type: 'price', precision: m.pp, minMove: Math.pow(10, -m.pp) };
+  var G = '#2fd3a0', R = '#ff7a88', part = { series: S };
   if (key === 'trend') {
     var tl = ch.addLineSeries(bret74Opts({ color: G, lineWidth: 2, priceFormat: pf })); tl.setData(bret74Line(m, D.trend.line, function (i) { return D.trend.dir[i] === -1 ? R : D.trend.dir[i] === 1 ? G : '#9aa3b2'; })); S.push(tl);
-    m.marks.trend = { above: D.trend.bells.map(function (e) { return e.type === 'bell' ? mk(e, 'aboveBar', '#f5c542', 'circle', '🔔', 0) : mk(e, 'aboveBar', '#d9a441', 'circle', '🛎', 0); }) };
   } else if (key === 'atr') {
-    var sl = ch.addLineSeries(bret74Opts({ color: '#e6b450', lineWidth: 2, priceFormat: pf })); sl.setData(bret74Line(m, D.atr.slow)); S.push(sl);
-    var fl = ch.addLineSeries(bret74Opts({ color: 'rgba(230,180,80,.6)', lineWidth: 1, priceFormat: pf })); fl.setData(bret74Line(m, D.atr.fast)); S.push(fl);
-    m.marks.atr = { above: D.atr.events.filter(function (e) { return e.type === 'exit'; }).map(function (e) { return mk(e, 'aboveBar', R, 'arrowDown', 'Exit', 1); }),
-      below: D.atr.events.filter(function (e) { return e.type === 'entry'; }).map(function (e) { return mk(e, 'belowBar', G, 'arrowUp', 'Entry', 1); }) };
+    /* item 75d: both trails green while long (fast above slow) and red while short; the area between them is filled by the price primitive */
+    var st = bret75AtrState(D), colS = function (i) { return st[i] === 1 ? G : st[i] === -1 ? R : '#9aa3b2'; }, colF = function (i) { return st[i] === 1 ? 'rgba(47,211,160,.8)' : st[i] === -1 ? 'rgba(255,122,136,.8)' : 'rgba(154,163,178,.8)'; };
+    var sl = ch.addLineSeries(bret74Opts({ color: G, lineWidth: 2, priceFormat: pf })); sl.setData(bret74Line(m, D.atr.slow, colS)); S.push(sl);
+    var fl = ch.addLineSeries(bret74Opts({ color: G, lineWidth: 2, lineStyle: 0, priceFormat: pf })); fl.setData(bret74Line(m, D.atr.fast, colF)); S.push(fl);
+    part.st = st;
   } else if (key === 'eri') {
     var kc = 'rgba(123,110,246,.6)';
-    [[D.eri.upper, 2], [D.eri.lower, 2], [D.eri.mid, 3]].forEach(function (x) { var s = ch.addLineSeries(bret74Opts({ color: kc, lineWidth: 1, lineStyle: x[1], priceFormat: pf })); s.setData(bret74Line(m, x[0])); S.push(s); });
-    /* blocks: the gap as two shaded halves (split at its midpoint), from the first bar of the 3-bar pattern to the last candle; the latest BRET74_MAX_BLOCKS only; never part of autoscale */
-    var blocks = D.eri.blocks.slice(-BRET74_MAX_BLOCKS);
-    blocks.forEach(function (b) {
-      var rgb = b.type === 'bull' ? '47,211,160' : '255,92,108', span = c.slice(b.startI).map(function (x) { return x.time; });
-      [[b.bottom, b.mid, .16], [b.mid, b.top, .28]].forEach(function (h) {
-        var col = 'rgba(' + rgb + ',' + h[2] + ')', z = 'rgba(0,0,0,0)';
-        var s = ch.addBaselineSeries(bret74Opts({ baseValue: { type: 'price', price: h[0] }, topLineColor: 'rgba(' + rgb + ',.45)', bottomLineColor: z, topFillColor1: col, topFillColor2: col, bottomFillColor1: z, bottomFillColor2: z, lineWidth: 1, priceFormat: pf, autoscaleInfoProvider: function () { return null; } }));
-        s.setData(span.map(function (t) { return { time: t, value: h[1] }; })); S.push(s);
-      });
-    });
-    var up = function (e) { return e.ideal ? mk(e, 'belowBar', '#00e0a0', 'arrowUp', 'ERI★', 2) : mk(e, 'belowBar', 'rgba(47,211,160,.6)', 'arrowUp', 'ERI', 1); };
-    var dn = function (e) { return e.ideal ? mk(e, 'aboveBar', '#ff4d5e', 'arrowDown', 'ERI★', 2) : mk(e, 'aboveBar', 'rgba(255,122,136,.6)', 'arrowDown', 'ERI', 1); };
-    m.marks.eri = { above: D.eri.arrows.filter(function (e) { return e.type === 'down'; }).map(dn), below: D.eri.arrows.filter(function (e) { return e.type === 'up'; }).map(up) };
-  } else if (key === 'sig') {
-    var ml = ch.addLineSeries(bret74Opts({ priceScaleId: 'b74-sig', color: '#5b8def', lineWidth: 2, priceFormat: pf })); ml.setData(bret74Line(m, D.signalLine.macd)); S.push(ml);
-    var sg = ch.addLineSeries(bret74Opts({ priceScaleId: 'b74-sig', color: '#f5a623', lineWidth: 1, priceFormat: pf })); sg.setData(bret74Line(m, D.signalLine.signal)); S.push(sg);
-    ml.createPriceLine({ price: 0, color: 'rgba(157,163,180,.45)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
-    ml.setMarkers(D.signalLine.events.map(function (e) { return mk(e, 'inBar', e.type === 'crossUp' ? G : R, 'circle', '', 1); }));
-  } else if (key === 'tsi') {
-    var st = ch.addHistogramSeries(bret74Opts({ priceScaleId: 'b74-tsi', priceFormat: p2, autoscaleInfoProvider: bret74Fix100, base: 0 }));
-    st.setData(c.map(function (x, i) { var v = D.tsi.state[i]; return (v === 1 || v === -1) ? { time: x.time, value: 6, color: v === 1 ? G : R } : { time: x.time }; })); S.push(st);
-    var t1 = ch.addLineSeries(bret74Opts({ priceScaleId: 'b74-tsi', priceFormat: p2, autoscaleInfoProvider: bret74Fix100, color: '#22d3ee', lineWidth: 2 })); t1.setData(bret74Line(m, D.tsi.line)); S.push(t1);
-    var t2 = ch.addLineSeries(bret74Opts({ priceScaleId: 'b74-tsi', priceFormat: p2, autoscaleInfoProvider: bret74Fix100, color: '#f472b6', lineWidth: 1 })); t2.setData(bret74Line(m, D.tsi.signal)); S.push(t2);
-    [20, 80].forEach(function (lv) { t1.createPriceLine({ price: lv, color: 'rgba(157,163,180,.45)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false }); });
-    t1.setMarkers(D.tsi.events.map(function (e) { return e.type === 'oversold' ? mk(e, 'belowBar', G, 'arrowUp', 'OS', 1) : mk(e, 'aboveBar', R, 'arrowDown', 'OB', 1); }));
-  } else if (key === 'rsi') {
-    var r1 = ch.addLineSeries(bret74Opts({ priceScaleId: 'b74-rsi', priceFormat: p2, autoscaleInfoProvider: bret74Fix100, color: '#c084fc', lineWidth: 2 })); r1.setData(bret74Line(m, D.rsi.line)); S.push(r1);
-    var r2 = ch.addLineSeries(bret74Opts({ priceScaleId: 'b74-rsi', priceFormat: p2, autoscaleInfoProvider: bret74Fix100, color: '#f5a623', lineWidth: 1 })); r2.setData(bret74Line(m, D.rsi.avg)); S.push(r2);
-    [30, 50, 70].forEach(function (lv) { r1.createPriceLine({ price: lv, color: 'rgba(157,163,180,.45)', lineWidth: 1, lineStyle: lv === 50 ? 3 : 2, axisLabelVisible: false }); });
+    [[D.eri.upper, 2], [D.eri.lower, 2], [D.eri.mid, 3]].forEach(function (x) { var s = ch.addLineSeries(bret74Opts({ color: kc, lineWidth: 2, lineStyle: x[1], priceFormat: pf })); s.setData(bret74Line(m, x[0])); S.push(s); });
+    /* item 75b: the live block boxes are drawn by the price primitive (bar t-1 to bar t+5, split at the mid level) */
+  } else if (key === 'sig' || key === 'tsi' || key === 'rsi') {
+    part.pane = bret75PaneCreate(m, key);
   }
-  m.parts[key] = { series: S };
+  m.parts[key] = part;
 }
 function bret74Undraw(m, key) {
   var p = m.parts[key]; if (!p) return;
   p.series.forEach(function (s) { try { m.chart.removeSeries(s); } catch (e) {} });
-  delete m.parts[key]; delete m.marks[key];
+  if (p.pane) bret75PaneDestroy(m, key);
+  delete m.parts[key];
+}
+/* ---- item 75h: lower panes = separate chart instances stacked under the price chart, inside the same host (#chart-wrap) ---- */
+var BRET75_PANE_LAB = { sig: 'Signal Line · MACD / SMA9 signal', tsi: 'TSI PRO · line / signal · bands 20 / 80', rsi: 'RSI PRO · line / average · 30 / 50 / 70' };
+function bret75PaneCreate(m, key) {
+  var D = bret74Data(m), def = BRET74_DEFS.filter(function (d) { return d.key === key; })[0];
+  if (!m.panesEl || m.panesEl.parentNode !== m.wrap) { m.panesEl = document.createElement('div'); m.panesEl.id = 'bret75-panes'; m.panesEl.className = 'bret75-panes'; m.wrap.appendChild(m.panesEl); }
+  var el = document.createElement('div'); el.className = 'bret75-pane'; el.setAttribute('data-bret75-pane', key);
+  var host = document.createElement('div'); host.className = 'bret75-pane-chart'; el.appendChild(host);
+  var lab = document.createElement('div'); lab.className = 'bret74-lab'; lab.textContent = BRET75_PANE_LAB[key]; lab.title = def.tip + ' ' + BRET74_NOTE; el.appendChild(lab);
+  m.panesEl.appendChild(el);
+  var H = m.fs ? BRET75_PANE_H_FS : BRET75_PANE_H;
+  var ch = LightweightCharts.createChart(host, {
+    width: Math.max(1, m.wrap.clientWidth), height: H,
+    layout: { background: { color: '#0b0c14' }, textColor: '#6b7280' },
+    grid: { vertLines: { color: '#1e2035' }, horzLines: { color: '#1e2035' } },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal, horzLine: { labelVisible: true } },
+    rightPriceScale: { borderColor: '#1e2035', scaleMargins: key === 'sig' ? { top: 0.16, bottom: 0.12 } : { top: 0.1, bottom: 0.08 } },   /* 0-100 panes: no tick above 100 / below 0 */
+    timeScale: { borderColor: '#1e2035', timeVisible: true, visible: false }
+  });
+  var pf = { type: 'price', precision: m.pp, minMove: Math.pow(10, -m.pp) }, p2 = { type: 'price', precision: 2, minMove: 0.01 }, G = '#2fd3a0', R = '#ff7a88';
+  var p = { key: key, el: el, chart: ch, main: null, vals: null, prim: null, onRange: null, onCross: null };
+  var lvl = function (s, v, style) { s.createPriceLine({ price: v, color: 'rgba(157,163,180,.45)', lineWidth: 1, lineStyle: style == null ? 2 : style, axisLabelVisible: false }); };
+  var zones = null;
+  if (key === 'sig') {
+    var ml = ch.addLineSeries(bret74Opts({ color: '#5b8def', lineWidth: 2, priceFormat: pf, autoscaleInfoProvider: bret75Sym })); ml.setData(bret74Line(m, D.signalLine.macd));
+    var sg = ch.addLineSeries(bret74Opts({ color: '#f5a623', lineWidth: 2, priceFormat: pf, autoscaleInfoProvider: bret75Sym })); sg.setData(bret74Line(m, D.signalLine.signal));
+    lvl(ml, 0); p.main = ml; p.vals = D.signalLine.macd;
+  } else if (key === 'tsi') {
+    /* item 75g: zones 80-100 (light red) and 0-20 (light green) painted by the pane primitive; a dot per bar on the line, coloured by state; no strip */
+    var t2 = ch.addLineSeries(bret74Opts({ priceFormat: p2, autoscaleInfoProvider: bret74Fix100, color: '#f472b6', lineWidth: 2 })); t2.setData(bret74Line(m, D.tsi.signal));
+    var t1 = ch.addLineSeries(bret74Opts({ priceFormat: p2, autoscaleInfoProvider: bret74Fix100, color: '#22d3ee', lineWidth: 2 })); t1.setData(bret74Line(m, D.tsi.line));
+    lvl(t1, 20); lvl(t1, 80); p.main = t1; p.vals = D.tsi.line; zones = [[80, 100, 'rgba(255,92,108,.10)'], [0, 20, 'rgba(47,211,160,.10)']];
+  } else {
+    var r2 = ch.addLineSeries(bret74Opts({ priceFormat: p2, autoscaleInfoProvider: bret74Fix100, color: '#f5a623', lineWidth: 2 })); r2.setData(bret74Line(m, D.rsi.avg));
+    var r1 = ch.addLineSeries(bret74Opts({ priceFormat: p2, autoscaleInfoProvider: bret74Fix100, color: '#c084fc', lineWidth: 2 })); r1.setData(bret74Line(m, D.rsi.line));
+    lvl(r1, 30); lvl(r1, 50, 3); lvl(r1, 70); p.main = r1; p.vals = D.rsi.line;
+  }
+  p.prim = bret75Prim(function (ctx, size) {
+    if (zones) zones.forEach(function (z) { var ya = p.main.priceToCoordinate(z[0]), yb = p.main.priceToCoordinate(z[1]); if (typeof ya === 'number' && typeof yb === 'number' && isFinite(ya) && isFinite(yb)) { ctx.fillStyle = z[2]; ctx.fillRect(0, Math.min(ya, yb), size.width, Math.abs(ya - yb)); } });
+  }, key !== 'tsi' ? null : function (ctx) {
+    /* one dot per bar on the TSI line: green / red by the bar state, none when neutral */
+    var rad = m.fs ? 3.5 : 3;
+    for (var i = 0; i < m.candles.length; i++) {
+      var v = D.tsi.state[i], y0 = D.tsi.line[i]; if ((v !== 1 && v !== -1) || y0 == null) continue;
+      var x = bret75X(ch, 0, i), y = p.main.priceToCoordinate(y0); if (x == null || typeof y !== 'number' || !isFinite(y)) continue;
+      ctx.fillStyle = v === 1 ? G : R; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  try { p.main.attachPrimitive(p.prim); } catch (e) {}
+  p.onRange = function () { bret75PaneRange(m, p); };
+  p.onCross = function (param) { bret75Cross(m, key, param); };
+  ch.timeScale().subscribeVisibleLogicalRangeChange(p.onRange);
+  ch.subscribeCrosshairMove(p.onCross);
+  ['pointerenter', 'pointerdown', 'wheel', 'touchstart'].forEach(function (n) { el.addEventListener(n, function () { m.active = key; }, { passive: true, capture: true }); });
+  m.panes[key] = p;
+  return p;
+}
+function bret75PaneDestroy(m, key) {
+  var p = m.panes[key]; if (!p) return;
+  delete m.panes[key]; if (m.active === key) m.active = null;
+  try { p.chart.remove(); } catch (e) {}
+  if (p.el && p.el.parentNode) p.el.parentNode.removeChild(p.el);
+}
+function bret75Lowers(m) { return BRET74_DEFS.filter(function (d) { return d.lower && m.panes[d.key]; }).map(function (d) { return m.panes[d.key]; }); }
+function bret75IsFs(m) { try { var f = window.RDepth52 && RDepth52.fs52l; if (!f || !f.isOpen || !f.isOpen()) return false; var s = f.state(); return !!(s && s.host === m.wrap); } catch (e) { return false; } }
+/* while lower panes exist, every size the page gives the price chart (Expand, full screen, resize) is replaced by the size of its own container,
+   which is the host minus the panes; the method is restored when the last pane goes */
+function bret75Guard(m, on) {
+  if (on && !m.guard) {
+    m.guard = true;
+    m.chart.applyOptions = function (o) {
+      if (o && (o.height != null || o.width != null) && bret74Live(m) && m.nPanes) { var q = {}; for (var k in o) q[k] = o[k]; q.width = m.container.clientWidth; q.height = m.container.clientHeight; o = q; }
+      return m.applyOrig.call(m.chart, o);
+    };
+  } else if (!on && m.guard) {
+    m.guard = false;
+    try { if (m.applyOwn) m.chart.applyOptions = m.applyOrig; else delete m.chart.applyOptions; } catch (e) {}
+  }
+}
+function bret75Layout(m) {
+  var lowers = bret75Lowers(m), N = lowers.length, wrap = m.wrap, fs = bret75IsFs(m), H = fs ? BRET75_PANE_H_FS : BRET75_PANE_H;
+  var bands = document.getElementById('detail-chart-bands'), was = m.nPanes;
+  if (!N && !was) return;   /* never had a lower pane on this chart: touch nothing */
+  m.nPanes = N;
+  if (!N) { wrap.classList.add('bret75-nt'); requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.remove('bret75-nt'); }); }); }
+  ['bret74-n1', 'bret74-n2', 'bret74-n3'].forEach(function (cl, i) { wrap.classList.toggle(cl, N === i + 1); });
+  var slot = (wrap.parentNode && /(^|\s)rd52l-slot(\s|$)/.test(String(wrap.parentNode.className))) ? wrap.parentNode : null;
+  if (!N) {
+    if (m.panesEl && m.panesEl.parentNode) m.panesEl.parentNode.removeChild(m.panesEl); m.panesEl = null;
+    m.container.style.height = ''; if (bands) bands.style.bottom = '';
+    if (wrap.style.minHeight) wrap.style.minHeight = ''; if (slot && slot.style.overflowY) slot.style.overflowY = '';
+    bret75Guard(m, false);
+    try { if (m.tsHidden) { m.chart.applyOptions({ timeScale: { visible: true } }); m.tsHidden = false; } } catch (e) {}
+    try { if (m.minW) { m.chart.priceScale('right').applyOptions({ minimumWidth: 0 }); m.minW = false; } } catch (e) {}
+    try { m.chart.applyOptions({ width: m.container.clientWidth, height: m.container.clientHeight }); } catch (e) {}
+    return;
+  }
+  lowers.forEach(function (p) { if (p.el.parentNode === m.panesEl) m.panesEl.appendChild(p.el); });   /* DOM order = chip order */
+  m.panesEl.style.height = (N * H) + 'px';
+  m.container.style.height = 'calc(100% - ' + (N * H) + 'px)'; if (bands) bands.style.bottom = (N * H) + 'px';
+  if (fs) { wrap.style.minHeight = (BRET75_PRICE_MIN_FS + N * H + Math.max(0, wrap.offsetHeight - wrap.clientHeight)) + 'px'; if (slot) slot.style.overflowY = 'auto'; }
+  else if (wrap.style.minHeight) wrap.style.minHeight = '';
+  bret75Guard(m, true);
+  try { if (!m.tsHidden) { m.chart.applyOptions({ timeScale: { visible: false } }); m.tsHidden = true; } } catch (e) {}
+  var W = Math.max(1, wrap.clientWidth);
+  lowers.forEach(function (p, j) {
+    p.el.style.height = H + 'px';
+    try { p.chart.applyOptions({ width: W, height: H, timeScale: { visible: j === N - 1 } }); } catch (e) {}
+  });
+  try { m.chart.applyOptions({ width: m.container.clientWidth, height: m.container.clientHeight }); } catch (e) {}
+  bret75AxisSync(m); bret75PushRange(m);
+  bret75After(m);
+}
+/* one frame later (the library has painted): equal axis widths, then the same visible bars on every pane */
+function bret75After(m) {
+  if (m.raf) return;
+  m.raf = requestAnimationFrame(function () { m.raf = 0; if (!bret74Live(m)) return; bret75AxisSync(m); bret75PushRange(m); requestAnimationFrame(function () { if (bret74Live(m)) { bret75AxisSync(m); bret75PushRange(m); } }); });
+}
+/* right-axis width: every chart gets the widest one as its minimum, so the plot areas (and the bars) line up */
+function bret75AxisSync(m) {
+  if (!m.nPanes) return;
+  var all = [m.chart].concat(bret75Lowers(m).map(function (p) { return p.chart; })), W = 0;
+  all.forEach(function (c) { try { W = Math.max(W, c.priceScale('right').width() || 0); } catch (e) {} });
+  if (!(W > 0)) return;
+  all.forEach(function (c, i) { try { if (c.priceScale('right').width() !== W) { c.priceScale('right').applyOptions({ minimumWidth: W }); if (i === 0) m.minW = true; } } catch (e) {} });
+}
+/* the price chart's visible bars -> every pane (logical range, shifted to the window's first candle) */
+function bret75PushRange(m) {
+  if (!bret74Live(m) || !m.nPanes) return;
+  var r = null; try { r = m.chart.timeScale().getVisibleLogicalRange(); } catch (e) {} if (!r) return;
+  /* the library applies a range it was given on its next frame; until the price chart shows the range a pane just led it to, that range is the truth */
+  if (m.lead) { if ((Math.abs(r.from - m.lead.from) < 1e-3 && Math.abs(r.to - m.lead.to) < 1e-3) || Date.now() - m.lead.t > 400) m.lead = null; else r = m.lead; }
+  var b = bret75Base(m.chart, m.candles[0].time), want = { from: r.from - b, to: r.to - b };
+  bret75Lowers(m).forEach(function (p) {
+    try {
+      var cur = p.chart.timeScale().getVisibleLogicalRange();
+      if (cur && Math.abs(cur.from - want.from) < 1e-3 && Math.abs(cur.to - want.to) < 1e-3) return;
+      m.syncing++; try { p.chart.timeScale().setVisibleLogicalRange(want); } finally { m.syncing--; }
+    } catch (e) {}
+  });
+}
+/* a pane's visible bars changed: if the pointer is working that pane, the price chart follows it (and passes it on); otherwise the pane is put back on the price chart's range */
+function bret75PaneRange(m, p) {
+  if (!bret74Live(m) || m.syncing || !m.panes[p.key]) return;
+  if (m.active !== p.key) { bret75PushRange(m); return; }
+  try {
+    var r = p.chart.timeScale().getVisibleLogicalRange(); if (!r) return;
+    var b = bret75Base(m.chart, m.candles[0].time), cur = m.chart.timeScale().getVisibleLogicalRange(), want = { from: r.from + b, to: r.to + b, t: Date.now() };
+    if (!m.lead && cur && Math.abs(cur.from - want.from) < 1e-3 && Math.abs(cur.to - want.to) < 1e-3) return;
+    m.lead = want;
+    m.syncing++; try { m.chart.timeScale().setVisibleLogicalRange({ from: want.from, to: want.to }); } finally { m.syncing--; }
+    bret75PushRange(m);
+  } catch (e) {}
+}
+/* crosshair: a real pointer move on one chart places the vertical line on every other chart at the same bar; each chart's horizontal line and
+   axis label sit at that chart's own value on that bar. src = null for the price chart, else the pane key. Also drives the readout line. */
+function bret75Cross(m, src, param) {
+  if (!bret74Live(m) || m.xsync) return;
+  var id = src || 'price', real = !!(param && param.sourceEvent), i = (param && param.time != null && m.idx && m.idx[param.time] != null) ? m.idx[param.time] : null;
+  if (!real && !(param && param.time == null && !param.point && m.hover[id])) return;   /* a position this code set on the chart */
+  var others = [];
+  if (src) others.push({ chart: m.chart, series: m.cs, val: function (k) { return m.candles[k].close; } });
+  bret75Lowers(m).forEach(function (p) { if (p.key !== src) others.push({ chart: p.chart, series: p.main, val: function (k) { return p.vals[k]; } }); });
+  m.xsync = true;
+  try {
+    if (real && i != null) {
+      m.hover[id] = true;
+      others.forEach(function (o) { try { var v = o.val(i); if (v == null) o.chart.clearCrosshairPosition(); else o.chart.setCrosshairPosition(v, m.candles[i].time, o.series); } catch (e) {} });
+    } else {
+      if (!real) m.hover[id] = false;
+      others.forEach(function (o) { try { o.chart.clearCrosshairPosition(); } catch (e) {} });
+    }
+  } finally { m.xsync = false; }
+  bret74Readout(m, i != null ? i : m.candles.length - 1);
 }
 /* after any change: markers, pane layout, labels, readout, screener badge, crosshair subscription */
 function bret74Sync(m) {
   if (!bret74Live(m)) return;
+  var fs = bret75IsFs(m); m.fs = fs;
   try { bret74Marks(m); } catch (e) {}
-  try { bret74Layout(m); } catch (e) {}
-  var anyOn = BRET74_DEFS.some(function (d) { return !!m.parts[d.key] || (d.key === 'scr' && m.state.scr); });
+  try { bret75PaneMarks(m); } catch (e) {}
+  try { bret75Layout(m); } catch (e) {}
+  var anyPart = false; for (var k in m.parts) { anyPart = true; break; }
+  var anyOn = anyPart || !!m.state.scr;
+  /* the price primitive (ATR fill, block boxes, bells) exists only while a chip draws on the chart */
+  if (anyPart && !m.prim) { m.prim = bret75Prim(function (ctx, size) { bret75PriceBottom(m, ctx, size); }, function (ctx, size) { bret75PriceTop(m, ctx, size); }); try { m.cs.attachPrimitive(m.prim); } catch (e) { m.prim = null; } }
+  else if (!anyPart && m.prim) { try { m.cs.detachPrimitive(m.prim); } catch (e) {} m.prim = null; }
+  if (m.prim) m.prim.update();
+  bret75Lowers(m).forEach(function (p) { if (p.prim) p.prim.update(); });
   if (anyOn && !m.sub) {
     m.idx = {}; m.candles.forEach(function (x, i) { m.idx[x.time] = i; });
-    m.sub = function (param) { if (!bret74Live(m)) return; var i = m.candles.length - 1; try { if (param && param.time != null && m.idx[param.time] != null) i = m.idx[param.time]; } catch (e) {} bret74Readout(m, i); };
+    m.sub = function (param) { bret75Cross(m, null, param); };
     m.chart.subscribeCrosshairMove(m.sub);
-  } else if (!anyOn && m.sub) { try { m.chart.unsubscribeCrosshairMove(m.sub); } catch (e) {} m.sub = null; }
+    m.onRange = function () { if (!bret74Live(m) || m.syncing) return; bret75PushRange(m); bret75After(m); };
+    m.chart.timeScale().subscribeVisibleLogicalRangeChange(m.onRange);
+    ['pointerenter', 'pointerdown', 'wheel', 'touchstart'].forEach(function (n) { m.container.addEventListener(n, m.onActive = m.onActive || function () { m.active = null; m.lead = null; }, { passive: true, capture: true }); });
+    if (window.ResizeObserver) { m.ro = new ResizeObserver(function () { if (!bret74Live(m)) { try { m.ro.disconnect(); } catch (e) {} return; } requestAnimationFrame(function () { if (bret74Live(m)) bret75Relayout(m); }); }); m.ro.observe(m.wrap); }
+  } else if (!anyOn && m.sub) {
+    try { m.chart.unsubscribeCrosshairMove(m.sub); } catch (e) {} m.sub = null;
+    try { m.chart.timeScale().unsubscribeVisibleLogicalRangeChange(m.onRange); } catch (e) {} m.onRange = null;
+    if (m.ro) { try { m.ro.disconnect(); } catch (e) {} m.ro = null; }
+  }
   bret74Readout(m, m.candles.length - 1);
   bret74ScreenerBadge(m);
 }
-var BRET74_LOWER_TOTAL = [0, 0.24, 0.40, 0.50];
-function bret74Layout(m) {
-  var lowers = BRET74_DEFS.filter(function (d) { return d.lower && m.parts[d.key]; }), N = lowers.length, ch = m.chart;
-  var hasVol = (m.candles || []).some(function (c) { return typeof c.volume === 'number' && isFinite(c.volume) && c.volume > 0; });   // same test buildChart uses before it creates the 'vol' scale
-  if (!N && !m.orig) { bret74Labels(m, []); return; }   // never had a lower pane on this chart: touch nothing
-  if (!m.orig) {   // first lower pane on this chart: remember the scales exactly as the page left them
-    var sm = function (id) { try { var o = ch.priceScale(id).options().scaleMargins; return { top: o.top, bottom: o.bottom }; } catch (e) { return null; } };
-    m.orig = { right: sm('right'), vol: hasVol ? sm('vol') : null };
-  }
-  ['bret74-n1', 'bret74-n2', 'bret74-n3'].forEach(function (cl, i) { m.wrap.classList.toggle(cl, N === i + 1); });
-  if (!N) {   // back to the base layout
-    if (m.orig.right) ch.priceScale('right').applyOptions({ scaleMargins: m.orig.right });
-    if (m.orig.vol) ch.priceScale('vol').applyOptions({ scaleMargins: m.orig.vol });
-    m.orig = null; bret74Labels(m, []); bret74Watch(m, false); return;
-  }
-  var total = BRET74_LOWER_TOTAL[N], h = total / N, panes = [];
-  if (m.orig.right) ch.priceScale('right').applyOptions({ scaleMargins: { top: Math.min(m.orig.right.top, 0.12), bottom: total + 0.04 } });
-  if (m.orig.vol) ch.priceScale('vol').applyOptions({ scaleMargins: { top: 1 - total - 0.14 * (1 - total), bottom: total } });
-  lowers.forEach(function (d, j) {
-    var a = 1 - total + j * h, b = a + h;
-    ch.priceScale('b74-' + d.key).applyOptions({ scaleMargins: { top: a + 0.035, bottom: Math.max(0, 1 - b + 0.008) } });
-    panes.push({ def: d, top: a });
-  });
-  bret74Labels(m, panes); bret74Watch(m, true);
+/* the host changed size (Expand, full screen in / out, panel drag): pane heights 170 / 200, widths, mark sizes */
+function bret75Relayout(m) {
+  var fs = bret75IsFs(m), ch = fs !== m.fs; m.fs = fs;
+  if (ch) { try { bret74Marks(m); } catch (e) {} try { bret75PaneMarks(m); } catch (e) {} if (m.prim) m.prim.update(); }
+  try { bret75Layout(m); } catch (e) {}
 }
-/* pane separators + name tags: plain elements in a layer INSIDE #detail-chart, so every path that resets that container clears them */
-function bret74Labels(m, panes) {
-  if (!panes.length) { if (m.layer && m.layer.parentNode) m.layer.parentNode.removeChild(m.layer); m.layer = null; m.panes = []; return; }
-  m.panes = panes;
-  if (!m.layer || m.layer.parentNode !== m.container) { m.layer = document.createElement('div'); m.layer.className = 'bret74-layer'; m.container.appendChild(m.layer); }
-  var H = m.container.clientHeight || 0, tsH = 0; try { tsH = m.chart.timeScale().height() || 0; } catch (e) {}
-  var ph = Math.max(0, H - tsH), html = '';
-  var LAB = { sig: 'Signal Line · MACD / SMA9 signal', tsi: 'TSI PRO · line / signal · bands 20 / 80', rsi: 'RSI PRO · line / average · 30 / 50 / 70' };
-  m.layer.innerHTML = '';
-  panes.forEach(function (p) {
-    var y = Math.round(p.top * ph), sep = document.createElement('div'), lab = document.createElement('div');
-    sep.className = 'bret74-sep'; sep.style.top = y + 'px';
-    lab.className = 'bret74-lab'; lab.style.top = (y + 2) + 'px'; lab.textContent = LAB[p.def.key]; lab.title = p.def.tip + ' ' + BRET74_NOTE;
-    m.layer.appendChild(sep); m.layer.appendChild(lab);
-  });
-}
-function bret74Watch(m, on) {
-  if (on && !m.ro && window.ResizeObserver) { m.ro = new ResizeObserver(function () { if (!bret74Live(m)) { try { m.ro.disconnect(); } catch (e) {} return; } requestAnimationFrame(function () { if (bret74Live(m) && m.panes && m.panes.length) bret74Labels(m, m.panes); }); }); m.ro.observe(m.container); }
-  else if (!on && m.ro) { try { m.ro.disconnect(); } catch (e) {} m.ro = null; }
+/* every element and style this block put outside the chart container is taken back: before each chart build, and on the paths that show no chart */
+function bret75Teardown() {
+  var m = bret74Mount;
+  if (m) {
+    m.dead = true;
+    for (var k in m.panes) { try { m.panes[k].chart.remove(); } catch (e) {} }
+    m.panes = {}; m.nPanes = 0;
+    if (m.ro) { try { m.ro.disconnect(); } catch (e) {} m.ro = null; }
+    if (m.onActive) { ['pointerenter', 'pointerdown', 'wheel', 'touchstart'].forEach(function (n) { try { m.container.removeEventListener(n, m.onActive, { capture: true }); } catch (e) {} }); }
+  }
+  var pe = document.getElementById('bret75-panes'); if (pe && pe.parentNode) pe.parentNode.removeChild(pe);
+  var c = document.getElementById('detail-chart'); if (c && c.style.height) c.style.height = '';
+  var b = document.getElementById('detail-chart-bands'); if (b && b.style.bottom) b.style.bottom = '';
+  var w = document.getElementById('chart-wrap');
+  if (w) { w.classList.remove('bret74-n1', 'bret74-n2', 'bret74-n3', 'bret75-nt'); if (w.style.minHeight) w.style.minHeight = ''; }
+  try { bret75FitDetach(); } catch (e) {}
 }
 function bret74Readout(m, i) {
   var el = document.getElementById('bret74-read'); if (!el || !m.daily) return;
@@ -5851,21 +6113,146 @@ function bret74Readout(m, i) {
   var sp = function (cls, txt, tip) { return '<span' + (cls ? ' class="' + cls + '"' : '') + ' title="' + tip + ' ' + BRET74_NOTE.replace(/"/g, '&quot;') + '">' + txt + '</span>'; };
   var dstr = ''; try { dstr = new Date(c.time * 1000).toISOString().slice(0, 10); } catch (e) {}
   out.push(sp('m', dstr, 'The bar these values belong to.'));
+  var wi = D.window || {}; if (typeof wi.prefix === 'number' && wi.prefix < BRET75_WARM) out.push(sp('m', 'history starts ' + wi.prefix + ' bars before this chart', 'The daily history these indicators are computed on begins ' + wi.prefix + ' bars before the first bar shown. Every mark that computes is drawn.'));
   if (on('trend')) {
     var dir = D.trend.dir[i], bl = at(D.trend.bells).map(function (e) { return e.type === 'bell' ? ' 🔔' : ' 🛎'; }).join(''), tn = at(D.trend.turns).map(function (e) { return e.type === 'turnUp' ? ' turned up' : ' turned down'; }).join('');
     out.push(sp(dir === 1 ? 'g' : dir === -1 ? 'r' : '', 'Trend ' + f(D.trend.line[i]) + (dir === 1 ? ' rising' : dir === -1 ? ' falling' : '') + tn + bl, 'Trend Pro line value, its direction, and any bell on this bar.'));
   }
-  if (on('atr')) { var ae = at(D.atr.events).map(function (e) { return e.type === 'entry' ? ' Entry' : ' Exit'; }).join(''); out.push(sp('', 'ATR slow ' + f(D.atr.slow[i]) + ' / fast ' + f(D.atr.fast[i]) + ae, 'Dynamic ATR slow and fast trailing-stop values; Entry / Exit when the fast trail crosses the slow one on this bar.')); }
+  if (on('atr')) { var ae = at(D.atr.events).map(function (e) { return e.type === 'entry' ? ' Entry' : ' Exit'; }).join(''), as = m.parts.atr.st ? m.parts.atr.st[i] : null; out.push(sp(as === 1 ? 'g' : as === -1 ? 'r' : '', 'ATR slow ' + f(D.atr.slow[i]) + ' / fast ' + f(D.atr.fast[i]) + (as === 1 ? ' long' : as === -1 ? ' short' : '') + ae, 'Dynamic ATR slow and fast trailing-stop values; long while the fast trail is above the slow one, short while below; Entry / Exit when the fast trail crosses the slow one on this bar.')); }
   if (on('eri')) {
-    var ar = at(D.eri.arrows).map(function (e) { return (e.type === 'up' ? ' ⇧' : ' ⇩') + (e.ideal ? ' ideal' : ''); }).join(''), bk = at(D.eri.blocks).map(function (b) { return ' ' + (b.type === 'bull' ? 'bullish' : 'bearish') + ' block ' + f(b.bottom) + '–' + f(b.top) + ' (approx.)'; }).join('');
-    var shown = Math.min(D.eri.blocks.length, BRET74_MAX_BLOCKS);
-    out.push(sp('', 'ERI K ' + f(D.eri.k[i], 1) + ' · Keltner ' + f(D.eri.lower[i]) + '–' + f(D.eri.upper[i]) + ar + bk + ' · blocks ' + shown + (D.eri.blocks.length > shown ? ' of ' + D.eri.blocks.length : '') + ' (approx.)', 'ERI PRO: the 5-bar stochastic K, the Keltner channel, any arrow or block completed on this bar, and how many blocks are drawn (the latest ' + BRET74_MAX_BLOCKS + ' at most). Blocks are approximate: their size threshold uses only the candles this page holds.'));
+    var ar = at(D.eri.arrows).map(function (e) { return (e.type === 'up' ? ' ⇧' : ' ⇩') + (e.ideal ? ' ideal' : ''); }).join(''), bk = at(D.eri.blocks).map(function (b) { return ' ' + (b.type === 'bull' ? 'bullish' : 'bearish') + ' block ' + f(b.bottom) + '–' + f(b.top) + (b.live ? '' : ' (since removed)'); }).join('');
+    var liveN = D.eri.liveCount || 0, drawn = (D.eri.boxes || []).length;
+    out.push(sp('', 'ERI K ' + f(D.eri.k[i], 1) + ' · Keltner ' + f(D.eri.lower[i]) + '–' + f(D.eri.upper[i]) + ar + bk + ' · blocks live ' + liveN + (drawn !== liveN ? ' (' + drawn + ' on this chart)' : '') + ' (approx.)', 'ERI PRO: the 5-bar stochastic K, the Keltner channel, any arrow or block completed on this bar, and how many blocks are still live as of the last bar (a bullish block is removed once a later low is under its bottom; a bearish one once a later high is above its bottom). Only live blocks are drawn, each as a box from the bar before it formed to 5 bars after. Approximate: the cached history may not reach the coin\'s first bar, and the size test uses a whole-history mean.'));
   }
   if (on('sig')) { var se = at(D.signalLine.events).map(function (e) { return e.type === 'crossUp' ? ' cross up' : ' cross down'; }).join(''); out.push(sp('', 'MACD ' + f(D.signalLine.macd[i]) + ' / signal ' + f(D.signalLine.signal[i]) + se, 'Signal Line Pro: MACD and its 9-bar simple-average signal.')); }
   if (on('tsi')) { var ts = D.tsi.state[i], te = at(D.tsi.events).map(function (e) { return e.type === 'oversold' ? ' oversold alert' : ' overbought alert'; }).join(''); out.push(sp(ts === 1 ? 'g' : ts === -1 ? 'r' : '', 'TSI ' + f(D.tsi.line[i], 2) + ' / ' + f(D.tsi.signal[i], 2) + (ts === 1 ? ' Green' : ts === -1 ? ' Red' : ts === 0 ? ' neutral' : '') + te, 'TSI PRO line / signal and the bar state.')); }
   if (on('rsi')) out.push(sp('', 'RSI ' + f(D.rsi.line[i], 2) + ' / avg ' + f(D.rsi.avg[i], 2), 'RSI PRO: smoothed RSI 14 and its 14-bar average.'));
   if (m.state.scr) { var sd = D.screener.dir[i]; out.push(sp(sd === 1 ? 'g' : sd === -1 ? 'r' : '', 'Screener D ' + (sd === 1 ? '⇧' : sd === -1 ? '⇩' : '–') + ' K ' + f(D.screener.k[i], 1) + ' / D ' + f(D.screener.d[i], 1), 'Radar Screener daily arrow: StochRSI K against D on this bar.')); }
   var html = out.join(''); if (el.innerHTML !== html) el.innerHTML = html;
+}
+/* ---- item 75i: "Fit: plan | Fit: candles" ------------------------------------------------------------------------------------
+   Fit: plan (default) = the page's own vertical scaling; while it is selected this code changes no option on the chart.
+   Fit: candles = the price scale fits the high / low of the candles in view plus 8 % top and bottom; no other series on the price scale
+   (rails, target, stop, invalidation, projections, depth zoom, Bret overlays) takes part in the scale; plan levels outside the visible
+   range are listed in an edge tag. bret75Track (called by buildChart right after createChart) only records the series the page adds. */
+var BRET75_T = (typeof WeakMap === 'function') ? new WeakMap() : null;
+var BRET75_FIT_MODE = null, bret75FitM = null;
+function bret75Track(chart) {
+  if (!BRET75_T || !chart || BRET75_T.get(chart)) return;
+  var T = { list: [], cs: null, applied: false, candles: false, margins: null };
+  BRET75_T.set(chart, T);
+  ['addLineSeries', 'addAreaSeries', 'addBaselineSeries', 'addHistogramSeries', 'addBarSeries', 'addCandlestickSeries'].forEach(function (fn) {
+    var orig = chart[fn]; if (typeof orig !== 'function') return;
+    chart[fn] = function (o) {
+      var s = orig.apply(chart, arguments);
+      try { var rec = { s: s, right: !o || o.priceScaleId == null || o.priceScaleId === 'right', wrapped: false, prov: null }; T.list.push(rec); if (fn === 'addCandlestickSeries' && !T.cs) T.cs = rec; if (T.applied) bret75FitWrap(T, rec); } catch (e) {}
+      return s;
+    };
+  });
+  var rm = chart.removeSeries;
+  chart.removeSeries = function (s) { try { T.list = T.list.filter(function (x) { return x.s !== s; }); } catch (e) {} return rm.apply(chart, arguments); };
+}
+function bret75FitWrap(T, rec) {
+  if (rec.wrapped || !rec.right) return;
+  var prev = null; try { prev = rec.s.options().autoscaleInfoProvider || null; } catch (e) {}
+  if (rec === T.cs) rec.prov = function (orig) {
+    var a = prev ? prev(orig) : orig(); if (!T.candles || !a || !a.priceRange) return a;
+    var lo = a.priceRange.minValue, hi = a.priceRange.maxValue, pad = (hi - lo) * 0.08; if (!(pad > 0)) pad = Math.abs(hi) * 0.01 || 1e-9;
+    return { priceRange: { minValue: lo - pad, maxValue: hi + pad } };
+  };
+  else rec.prov = function (orig) { if (T.candles) return null; return prev ? prev(orig) : orig(); };
+  rec.s.applyOptions({ autoscaleInfoProvider: rec.prov }); rec.wrapped = true;
+}
+function bret75FitMode() {
+  if (BRET75_FIT_MODE === null) { BRET75_FIT_MODE = 'plan'; try { if (sessionStorage.getItem(BRET75_FIT_KEY) === 'candles') BRET75_FIT_MODE = 'candles'; } catch (e) {} }
+  return BRET75_FIT_MODE;
+}
+function bret75FitBtn() {
+  ['chart-fit-btn', 'chart-fit-btn-fs'].forEach(function (id) { bret75FitBtn1(document.getElementById(id)); });
+}
+/* the header (and its Fit button) is covered while the chart is full screen, so the overlay gets its own copy of the button next to "Exit full screen"; it goes with the overlay */
+function bret75FsFit() {
+  var f = window.RDepth52 && RDepth52.fs52l, s = f && f.isOpen && f.isOpen() ? f.state() : null;
+  if (!s || !s.overlay || s.host !== document.getElementById('chart-wrap') || document.getElementById('chart-fit-btn-fs')) return;
+  var b = document.createElement('button'); b.type = 'button'; b.id = 'chart-fit-btn-fs'; b.className = 'rd52l-exit'; b.style.right = '212px'; b.style.borderColor = 'var(--border,#2a2d45)';
+  b.addEventListener('click', function () { try { bret75FitToggle(); } catch (e) {} });
+  s.overlay.appendChild(b); bret75FitBtn1(b);
+}
+function bret75FitBtn1(b) {
+  if (!b) return;
+  var c = bret75FitMode() === 'candles', t = c ? 'Fit: candles' : 'Fit: plan';
+  if (b.textContent !== t) b.textContent = t;
+  b.setAttribute('aria-pressed', c ? 'true' : 'false');
+  b.title = c ? 'Fit: candles - the price scale fits the candles in view (plus 8% above and below); plan levels outside the view are listed at the chart edge. Click for Fit: plan.' : 'Fit: plan - the price scale also makes room for the rails, target, stop and invalidation. Click for Fit: candles (scale to the candles in view only).';
+}
+function bret75FitAttach(chart, cs, r, container) {
+  bret75FitM = null; bret75FitBtn();
+  if (!chart || !cs || !container || !container.parentNode) return;
+  bret75FitM = { chart: chart, cs: cs, r: r, container: container, wrap: container.parentNode, T: BRET75_T ? BRET75_T.get(chart) : null, raf: 0, sub: null, ro: null, ev: null };
+  if (bret75FitMode() === 'candles') bret75FitApply(false);
+}
+function bret75FitDetach() {
+  var F = bret75FitM; bret75FitM = null;
+  if (F) { if (F.ro) { try { F.ro.disconnect(); } catch (e) {} } if (F.ev) ['wheel', 'mouseup', 'touchend', 'dblclick'].forEach(function (n) { try { F.container.removeEventListener(n, F.ev); } catch (e) {} }); }
+  ['bret75-edge-up', 'bret75-edge-dn'].forEach(function (id) { var e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e); });
+}
+function bret75FitToggle() {
+  BRET75_FIT_MODE = bret75FitMode() === 'candles' ? 'plan' : 'candles';
+  try { sessionStorage.setItem(BRET75_FIT_KEY, BRET75_FIT_MODE); } catch (e) {}
+  bret75FitBtn(); bret75FitApply(true);
+}
+function bret75FitApply(user) {
+  var F = bret75FitM; if (!F || F.chart !== detailChart || !F.T || !F.T.cs) return;
+  var T = F.T, cand = bret75FitMode() === 'candles', ps = F.chart.priceScale('right');
+  if (cand && !T.applied) {
+    T.applied = true; var o = ps.options().scaleMargins; T.margins = { top: o.top, bottom: o.bottom };
+    T.list.forEach(function (rec) { try { bret75FitWrap(T, rec); } catch (e) {} });
+  }
+  if (!T.applied) return;   /* Fit: plan on a chart that never left it: nothing was touched */
+  T.candles = cand;
+  var po = { scaleMargins: cand ? { top: BRET75_FIT_MARGIN[0], bottom: BRET75_FIT_MARGIN[1] } : T.margins }; if (user) po.autoScale = true;
+  try { ps.applyOptions(po); } catch (e) {}
+  try { T.cs.s.applyOptions({ autoscaleInfoProvider: T.cs.prov }); } catch (e) {}   /* makes the library recompute the price range now */
+  if (cand && !F.sub) {
+    F.sub = function () { bret75EdgeSched(); };
+    try { F.chart.timeScale().subscribeVisibleLogicalRangeChange(F.sub); } catch (e) {}
+    F.ev = function () { bret75EdgeSched(); }; ['wheel', 'mouseup', 'touchend', 'dblclick'].forEach(function (n) { F.container.addEventListener(n, F.ev, { passive: true }); });
+    if (window.ResizeObserver) { F.ro = new ResizeObserver(function () { bret75EdgeSched(); }); F.ro.observe(F.container); }
+  }
+  bret75EdgeSched();
+}
+function bret75EdgeSched() {
+  var F = bret75FitM; if (!F || F.raf) return;
+  F.raf = requestAnimationFrame(function () { requestAnimationFrame(function () { F.raf = 0; try { bret75Edge(F); } catch (e) {} }); });
+}
+/* plan levels (the figures the pane already prints) for the edge tags */
+function bret75PlanLevels(r) {
+  var L = [], num = function (v) { return typeof v === 'number' && isFinite(v); }, rr = (RESEARCH_MODE_UI && r) ? r.researchRow : null, ee = rr && rr.entryEconomics;
+  if (ee && num(ee.target)) L.push(['T', ee.target]);
+  if (ee && num(ee.stop)) L.push(['S', ee.stop]);
+  if (ee && Array.isArray(ee.entryZone) && num(ee.entryZone[0]) && num(ee.entryZone[1])) { L.push(['Entry hi', ee.entryZone[1]]); L.push(['Entry lo', ee.entryZone[0]]); }
+  if (rr) { if (num(rr.resistNow)) L.push(['R res', rr.resistNow]); if (num(rr.supportNow)) L.push(['R sup', rr.supportNow]); if (num(rr.invalidation)) L.push(['R inv', rr.invalidation]); }
+  if (r) { if (num(r.resistNow)) L.push(['Res', r.resistNow]); if (num(r.supportNow)) L.push(['Sup', r.supportNow]); if (num(r.invalidation)) L.push(['Inv', r.invalidation]); }
+  var seen = {}; return L.filter(function (x) { var k = String(x[1]); if (seen[k]) return false; seen[k] = true; return true; });   /* a level printed under two names (research and main rail on the same figure) is listed once */
+}
+function bret75Edge(F) {
+  if (F !== bret75FitM || F.chart !== detailChart) return;
+  var up = document.getElementById('bret75-edge-up'), dn = document.getElementById('bret75-edge-dn');
+  var kill = function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); };
+  if (!F.T || !F.T.candles) { kill(up); kill(dn); return; }
+  var H = F.container.clientHeight, tsH = 0; try { tsH = F.chart.timeScale().height() || 0; } catch (e) {}
+  var ph = Math.max(0, H - tsH), hi = F.cs.coordinateToPrice(0), lo = F.cs.coordinateToPrice(ph);
+  if (!(typeof hi === 'number' && typeof lo === 'number' && isFinite(hi) && isFinite(lo) && ph > 40)) { kill(up); kill(dn); return; }
+  var d = pricePrecision(F.r && F.r.price), L = bret75PlanLevels(F.r), a = L.filter(function (x) { return x[1] > hi; }).sort(function (x, y) { return x[1] - y[1]; }), b = L.filter(function (x) { return x[1] < lo; }).sort(function (x, y) { return y[1] - x[1]; });
+  var txt = function (arrow, list) { return arrow + ' ' + list.map(function (x) { return x[0] + ' ' + fmt(x[1], d); }).join(' · '); };
+  var put = function (el, id, list, arrow, top) {
+    if (!list.length) { kill(el); return; }
+    if (!el) { el = document.createElement('div'); el.id = id; el.className = 'bret75-edge'; el.title = 'Plan levels outside the price range on screen (Fit: candles scales to the candles only).'; }
+    if (el.parentNode !== F.wrap) F.wrap.appendChild(el);
+    var t = txt(arrow, list); if (el.textContent !== t) el.textContent = t;
+    el.style.top = top + 'px';
+  };
+  put(up, 'bret75-edge-up', a, '↑', 62);   /* under the chart's own legend lines */ put(dn, 'bret75-edge-dn', b, '↓', Math.max(0, ph - 26));
 }
 /* Screener arrow: a small "D" badge under the price in the pane header; present only while the Screener chip is on */
 function bret74ScreenerBadge(m) {
@@ -5880,7 +6267,7 @@ function bret74ScreenerBadge(m) {
   var ds = ''; try { ds = new Date(last.time * 1000).toISOString().slice(0, 10); } catch (e) {}
   el.title = 'Radar Screener arrow, daily: ' + (last.dir === 1 ? 'up (StochRSI K above D)' : 'down (StochRSI K at or below D)') + ' on the last candle' + (ds ? ' (' + ds + ')' : '') + '. Weekly / 4h / 1h arrows are not shown. ' + BRET74_NOTE;
 }
-/* ===== end item 74 ===== */
+/* ===== end item 74 / 75-A ===== */
 
 function buildReportHTML(data) {
   var ts = data.timestamp;
@@ -6365,7 +6752,8 @@ window.addEventListener('load', function() {
     setResearchMarks(pat, ids, pill.dataset.color);
   });
   /* item 52l: full screen moves the same chart + its depth controls into an overlay (RDepth52.fs52l); Expand stays independent */
-  document.getElementById('chart-fs-btn').addEventListener('click', function() { if (!detailChart || !window.RDepth52 || !RDepth52.fs52l) return; RDepth52.fs52l.toggle({ host: document.getElementById('chart-wrap'), chart: detailChart }); });
+  document.getElementById('chart-fs-btn').addEventListener('click', function() { if (!detailChart || !window.RDepth52 || !RDepth52.fs52l) return; RDepth52.fs52l.toggle({ host: document.getElementById('chart-wrap'), chart: detailChart }); try { bret75FsFit(); } catch (e) {}   /* item 75i */ });
+  (function () { var fb = document.getElementById('chart-fit-btn'); if (!fb) return; try { bret75FitBtn(); } catch (e) {} fb.addEventListener('click', function () { try { bret75FitToggle(); } catch (e) {} }); })();   /* item 75i */
   document.getElementById('chart-expand-btn').addEventListener('click', function() {
     var wrap = document.getElementById('chart-wrap');
     var btn = document.getElementById('chart-expand-btn');
@@ -6582,7 +6970,7 @@ async function boardFetchCandles(r) {
   var rr = r && r.researchRow, ref = rr && rr.candlesRef;
   if (!ref) return null;
   if (CANDLE_CACHE[r.cgId]) return CANDLE_CACHE[r.cgId];
-  var entry = { candles: null, error: null };
+  var entry = { candles: null, error: null, full: null };   /* item 75a: full */
   CANDLE_CACHE[r.cgId] = entry;
   try {
     var resp = await fetch(ref.path);
@@ -6595,6 +6983,9 @@ async function boardFetchCandles(r) {
     var hex = Array.prototype.map.call(new Uint8Array(digest), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
     if (hex !== ref.sha256) throw new Error('candle cache drift (sha256 mismatch)');
     entry.candles = slice.map(function (c) { return { time: c.time, open: c.open, high: c.high, low: c.low, close: c.close, date: c.date, volume: c.volume }; });
+    /* item 75a: also keep every cached daily bar up to the window's last bar (lean fields) - the Bret indicator overlays compute on it so the
+       window's first bars are not a cold start. Display only; the integrity check above is on the 150-bar slice exactly as before. */
+    try { var lastT75 = slice[slice.length - 1].time; entry.full = full.filter(function (c) { return c && c.time <= lastT75; }).map(function (c) { return { time: c.time, open: c.open, high: c.high, low: c.low, close: c.close }; }); } catch (e75) { entry.full = null; }
   } catch (e) {
     entry.error = e.message;
     try { console.warn('Radar: candles unavailable for ' + r.cgId + ' - ' + e.message); } catch (e2) {}
@@ -6865,6 +7256,7 @@ function openDetailNoFit(r) {
   var tv = $('dp-tv'); if (tv) tv.href = boardTvHref(r); var cg = $('dp-cg'); if (cg) cg.href = 'https://www.coingecko.com/en/coins/' + r.cgId;
   var cf = $('dp-confluence'); if (cf) cf.innerHTML = '';
   if (detailChart) { detailChart.remove(); detailChart = null; }
+  try { bret75Teardown(); } catch (e75) {}   /* item 75h */
   var ch = $('detail-chart'); if (ch) ch.innerHTML = '<div class="state-view" style="height:100%"><div class="state-title">No research fit</div><div class="state-sub">' + researchAttr(boardNoFitText(r)) + '</div></div>';
   var ohlc = $('dp-ohlc'); if (ohlc && ohlc.parentNode) ohlc.parentNode.removeChild(ohlc);
 }
