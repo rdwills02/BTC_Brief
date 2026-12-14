@@ -38,7 +38,7 @@ function emaState(candles) {
   // EMA bonus halved 2026-07-03: live verify run showed 15/34 candidates (44%) landing
   // in High+Probable buckets, most of them 'above_both'. Original 10/8/5 pts was tuned
   // before this bonus existed and was inflating too many coins across bucket boundaries.
-  // NOTE: Brett's checklist criterion "price above 21/50 EMA" specifies +10/+8/+5 - this
+  // NOTE: the checklist criterion "price above 21/50 EMA" specifies +10/+8/+5 - this
   // 5/4/2 halving is a DELIBERATE, Ryan-approved deviation from that spec (2026-07-03),
   // made specifically to fix the bucket inflation. Do not "correct" this back to 10/8/5
   // without re-checking bucket distribution on a larger sample first.
@@ -135,7 +135,7 @@ function threeInsideDown(candles) {
 }
 
 // Indicator Upgrades Group 1 (2026-09-20): new pattern function. "Rocket at support" per
-// Brett's checklist (Radar Indicator Upgrades.md): green candle, real body resting at/near
+// Checklist (Radar Indicator Upgrades.md): green candle, real body resting at/near
 // the fitted support rail, a lower wick below the body, closes at or near the bar's high.
 // Only meaningful once a channel has been fitted (needs a rail to be "at/near"), so unlike
 // bb3Reversion/bullEngulfing/threeInsideUp (pure candle-history signals, computed once per
