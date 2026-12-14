@@ -415,6 +415,8 @@ main { padding: 28px 36px; max-width: 860px; }
     <a href="#m-ovl-rsi" class="nav-link">Smoothed RSI</a>
     <a href="#m-ovl-daily" class="nav-link">Daily Arrow</a>
     <a href="#m-ovl-fit" class="nav-link">Fit: plan / candles</a>
+    <a href="#m-ovl-weekly" class="nav-link">D | W view</a>
+    <a href="#m-ovl-live" class="nav-link">Live bar</a>
     <div class="nav-section">Metrics</div>
     <a href="#m-200ma" class="nav-link">200-Day MA</a>
     <a href="#m-ath" class="nav-link">ATH</a>
@@ -1150,6 +1152,30 @@ main { padding: 28px 36px; max-width: 860px; }
         <span class="metric-lens-tag">Momentum overlays</span>
       </div>
       <p class="metric-desc"><strong>A button beside Expand that chooses how the price axis is scaled.</strong> <strong>Fit: plan</strong> (the default) stretches the axis so the channel rails, target and stop are all on screen. <strong>Fit: candles</strong> fits the axis to the candles in view so price action and overlays are larger; any plan level that falls outside the view is listed in a small tag at the top or bottom edge of the chart. The choice is remembered for the session.</p>
+    </div>
+
+    <div class="metric-entry" id="m-ovl-weekly">
+      <div class="metric-header">
+        <span class="metric-name">D | W (daily / weekly view)</span>
+        <span class="metric-lens-tag">Momentum overlays</span>
+      </div>
+      <p class="metric-desc"><strong>A button in the overlay row that switches the chart between daily and weekly candles.</strong> Weekly candles are built from Radar&rsquo;s stored daily history, each week running Monday to Sunday (UTC); the current week is shown unfinished. In weekly view the chart shows candles, volume and the momentum overlays calculated on weekly bars. The channel rails, trade-plan levels and order-book layers are not drawn in weekly view, because the channel is fitted on daily candles. The default is daily, and the choice is remembered for the session.</p>
+    </div>
+
+    <div class="metric-entry" id="m-ovl-live">
+      <div class="metric-header">
+        <span class="metric-name">Live (today&rsquo;s forming bar)</span>
+        <span class="metric-lens-tag">Momentum overlays</span>
+      </div>
+      <p class="metric-desc"><strong>A button in the overlay row that adds today&rsquo;s unfinished candle to the chart.</strong> Radar&rsquo;s stored candles end at the last daily capture. With Live on, the page asks the exchange (Kraken) for the newest daily candles when a coin is opened and draws any that are later than the stored ones; the candle still forming is drawn hollow with a <em>live</em> tag, and the legend shows the time it was fetched. Overlays are recalculated with it, so a mark on the live candle can still change or disappear before the day closes. The live candle is for the chart and overlays only: it never changes the channel fit, the verdict, the score or the trade plan. Off by default; if the exchange cannot be reached, or the coin is not listed there, the button shows <em>live bar unavailable</em>.</p>
+    </div>
+
+    <div class="metric-entry" id="m-ovl-nofit">
+      <div class="metric-header">
+        <span class="metric-name">&ldquo;No channel fit &mdash; candles only&rdquo;</span>
+        <span class="metric-lens-tag">Momentum overlays</span>
+      </div>
+      <p class="metric-desc"><strong>The chart shown for a coin where Radar found no channel.</strong> It draws the coin&rsquo;s stored daily candles and volume with no rails, levels or trade plan, so the momentum overlays, the weekly view and the live candle can still be used on it. Nothing about the coin&rsquo;s Radar status changes.</p>
     </div>
 
     <div class="metric-entry" id="m-ovl-history">

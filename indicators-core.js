@@ -1,4 +1,4 @@
-/* indicators-core.js - item 74 (+ item 75-A: computeWindow, block live rule): Radar's momentum-overlay lines and signals.
+/* indicators-core.js - item 74 (+ item 75-A: computeWindow, block live rule; item 75-C: toWeekly, mergeLive): Radar's momentum-overlay lines and signals.
  * PURE: no DOM, no fetch, no storage. Display only - nothing here feeds a verdict, gate, score, order or capture file.
  * Consumed by radar.html (browser global `RadarIndicators`) and by Node (require) for the tests.
  * Formula source: local research notes.
@@ -311,10 +311,56 @@
     };
   }
 
+  /* ---- item 75-C: weekly bars and the live-bar merge (pure helpers for the chart; display only) ---- */
+  var DAY = 86400, WEEK = 7 * DAY, MONDAY0 = 4 * DAY;   /* 1970-01-05 00:00 UTC, a Monday */
+  function weekStart(t) { var d = (t - MONDAY0) % WEEK; if (d < 0) d += WEEK; return t - d; }
+  /* toWeekly(daily): daily bars (oldest first) grouped into weeks that start Monday 00:00 UTC. Weekly bar: time = that Monday 00:00 UTC,
+     open = the first day's open, high = max high, low = min low, close = the last day's close, volume = sum of the days' volumes (null when no day
+     carries a number). A partial first week is kept and the current, unfinished week is the last bar. A week that contains a bar flagged
+     live (mergeLive) is flagged live too. Bars without a finite time / open / high / low / close are skipped. */
+  function toWeekly(daily) {
+    var out = [], cur = null;
+    if (!daily || !daily.length) return out;
+    for (var i = 0; i < daily.length; i++) {
+      var b = daily[i];
+      if (!b || !isNum(b.time) || !isNum(b.open) || !isNum(b.high) || !isNum(b.low) || !isNum(b.close)) continue;
+      var w = weekStart(b.time);
+      if (!cur || cur.time !== w) { cur = { time: w, open: b.open, high: b.high, low: b.low, close: b.close, volume: null }; out.push(cur); }
+      else { if (b.high > cur.high) cur.high = b.high; if (b.low < cur.low) cur.low = b.low; cur.close = b.close; }
+      if (isNum(b.volume)) cur.volume = (cur.volume === null ? 0 : cur.volume) + b.volume;
+      if (b.live === true) cur.live = true;
+    }
+    return out;
+  }
+  /* mergeLive(stored, rows): the live-bar rule. stored = the daily bars on hand (oldest first); rows = the exchange's daily rows
+     [time, open, high, low, close, vwap, volume, count] (numbers or numeric strings), oldest first, the LAST row being the bar still forming.
+     Every row later than the last stored bar is appended; a row at or before the last stored bar's time is ignored (stored data wins); the
+     forming row, when it is one of the appended ones, carries live: true. Nothing is mutated.
+     Returns { candles: stored + added, added: [...], forming: the appended live bar or null, usable: number of well-formed rows }. */
+  function mergeLive(stored, rows) {
+    var base = Array.isArray(stored) ? stored : [], lastT = base.length ? base[base.length - 1].time : -Infinity, good = [], i;
+    if (Array.isArray(rows)) for (i = 0; i < rows.length; i++) {
+      var r = rows[i]; if (!Array.isArray(r) || r.length < 5) continue;
+      var t = Number(r[0]), o = Number(r[1]), h = Number(r[2]), l = Number(r[3]), c = Number(r[4]), v = r.length > 6 ? Number(r[6]) : NaN;
+      if (r[0] === null || r[1] === null || r[2] === null || r[3] === null || r[4] === null || !isNum(t) || !isNum(o) || !isNum(h) || !isNum(l) || !isNum(c)) continue;
+      good.push({ time: t, open: o, high: h, low: l, close: c, volume: isNum(v) ? v : null });
+    }
+    good.sort(function (a, b) { return a.time - b.time; });
+    var added = [], forming = null, prev = lastT;
+    for (i = 0; i < good.length; i++) {
+      var g = good[i]; if (!(g.time > prev)) continue;   /* same time as a stored bar (or a repeated row): ignored */
+      prev = g.time;
+      try { g.date = new Date(g.time * 1000).toISOString().slice(0, 10); } catch (e) {}
+      if (i === good.length - 1) { g.live = true; forming = g; }
+      added.push(g);
+    }
+    return { candles: base.concat(added), added: added, forming: forming, usable: good.length };
+  }
+
   var api = {
     VERSION: VERSION, TSI_WEIGHTS: TSI_WEIGHTS.slice(),
     sma: sma, ema: ema, rma: rma, wma: wma, highest: highest, lowest: lowest, stochOf: stochOf, trueRange: trueRange, atr: atr, rsi: rsi, macdLine: macdLine, hullMa: hullMa, atrTrail: atrTrail,
-    signalLinePro: signalLinePro, trendPro: trendPro, dynamicAtr: dynamicAtr, tsiPro: tsiPro, eriPro: eriPro, rsiPro: rsiPro, screenerArrow: screenerArrow, computeAll: computeAll, computeWindow: computeWindow, runStarts: runStarts, blockRemovedAt: blockRemovedAt
+    signalLinePro: signalLinePro, trendPro: trendPro, dynamicAtr: dynamicAtr, tsiPro: tsiPro, eriPro: eriPro, rsiPro: rsiPro, screenerArrow: screenerArrow, computeAll: computeAll, computeWindow: computeWindow, runStarts: runStarts, blockRemovedAt: blockRemovedAt, toWeekly: toWeekly, mergeLive: mergeLive
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.RadarIndicators = api;
