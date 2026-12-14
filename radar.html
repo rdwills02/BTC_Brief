@@ -1537,7 +1537,6 @@ tr.pin-row td:first-child{box-shadow:inset 2px 0 0 #f5c542}
 .chart-expand-btn{position:absolute;top:8px;right:8px;z-index:5;background:rgba(30,32,53,.85);border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer}
 .chart-expand-btn:hover{color:var(--text);border-color:#7b6ef6}
 .chart-fs-btn{right:72px}/* item 52l */
-.chart-fit-btn{right:152px}/* item 75i */
 #detail-chart{width:100%;height:100%}
 /* Indicator Upgrades Group 5, item 1 (2026-09-21): 4-Day pattern-band overlay. Sits on top of
    the chart canvas (z-index above the chart's own canvas, below the legend/expand-btn chrome)
@@ -1775,7 +1774,7 @@ tr.pin-row td:first-child{box-shadow:inset 2px 0 0 #f5c542}
       <button class="close-btn" id="close-btn">x</button>
     </div>
     <div class="detail-body">
-      <div class="pane-sticky"><button class="chart-expand-btn" id="chart-expand-btn" type="button">Expand</button><button class="chart-expand-btn chart-fs-btn" id="chart-fs-btn" type="button" title="Chart full screen; the depth controls and panels stay beneath it">Full screen</button><!-- item 52l --><button class="chart-expand-btn chart-fit-btn" id="chart-fit-btn" type="button" aria-pressed="false" title="Fit: plan - the price scale also makes room for the rails, target, stop and invalidation. Click for Fit: candles (scale to the candles in view only).">Fit: plan</button><!-- item 75i --></div>
+      <div class="pane-sticky"><button class="chart-expand-btn" id="chart-expand-btn" type="button">Expand</button><button class="chart-expand-btn chart-fs-btn" id="chart-fs-btn" type="button" title="Chart full screen; the depth controls and panels stay beneath it">Full screen</button><!-- item 52l --></div>
       <div class="chart-wrap" id="chart-wrap">
         <div class="chart-legend">
           <div class="legend-item"><div class="legend-dot" style="background:var(--bull)"></div><span>Support</span></div>
@@ -1824,7 +1823,6 @@ tr.pin-row td:first-child{box-shadow:inset 2px 0 0 #f5c542}
 <script src="channel-core.js"></script>
 <script src="structure-core.js"></script>
 <script src="universe-core.js"></script>
-<script src="indicators-core.js"></script><!-- item 74: display-only indicator maths (window.RadarIndicators) -->
 <script>
 // CONFIG - replace YOUR_API_KEY_HERE with your CoinGecko Demo API key
 var CG_BASE = 'https://api.coingecko.com/api/v3';
@@ -4656,9 +4654,9 @@ function pane52nTradeHTML(r, rs, fl) {
   return h;
 }
 function pane52nBuild(o, panel) {
-  var hd = o.header, ex = pane52nQ('chart-expand-btn'), fs = pane52nQ('chart-fs-btn'), cl = pane52nQ('close-btn'), ft = pane52nQ('chart-fit-btn');   /* item 75i: ft */
+  var hd = o.header, ex = pane52nQ('chart-expand-btn'), fs = pane52nQ('chart-fs-btn'), cl = pane52nQ('close-btn');
   o.act = document.createElement('div'); o.act.className = 'p3-actions'; o.actHome = ex ? ex.parentNode : null; o.fsText = fs ? fs.textContent : '';
-  [ft, ex, fs, cl].forEach(function (b) { if (b) o.act.appendChild(b); });
+  [ex, fs, cl].forEach(function (b) { if (b) o.act.appendChild(b); });
   if (fs) { fs.textContent = '⛶'; fs.setAttribute('aria-label', 'Chart full screen'); }
   hd.appendChild(o.act);
   o.kn = document.createElement('span'); o.kn.id = 'dp-keynews'; o.kn.className = 'p3-kn'; o.kn.hidden = true; o.kn.setAttribute('role', 'button'); o.kn.setAttribute('tabindex', '0');
@@ -4675,7 +4673,7 @@ function pane52nRestore(o) {
   var fs = pane52nQ('chart-fs-btn'), ex = pane52nQ('chart-expand-btn'), cl = pane52nQ('close-btn');
   if (o.nobs) { try { o.nobs.disconnect(); } catch (e) {} o.nobs = null; }
   if (fs) { fs.textContent = o.fsText || 'Full screen'; fs.removeAttribute('aria-label'); }
-  if (o.actHome) { if (ex) o.actHome.appendChild(ex); if (fs) o.actHome.appendChild(fs); var ft75 = pane52nQ('chart-fit-btn'); if (ft75) o.actHome.appendChild(ft75);   /* item 75i */ }
+  if (o.actHome) { if (ex) o.actHome.appendChild(ex); if (fs) o.actHome.appendChild(fs); }
   if (cl && o.header) o.header.appendChild(cl);
   [o.act, o.kn, o.foot].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); });
   o.strip.classList.remove('p3-strip-in');
@@ -5119,7 +5117,6 @@ async function openDetail(r) {
     var entry = await boardFetchCandles(r);
     if (selectedKey !== null && selectedKey !== openedKey) return;   // the panel moved to a different coin while this was in flight
     if (entry && entry.candles) {
-      try { if (entry.full) Object.defineProperty(r, 'candlesFull', { value: entry.full, enumerable: false, configurable: true, writable: true }); } catch (e75) {}   /* item 75a */
       // 17-H Amendment A: re-run boardRowFor() with the fetched candles attached to researchDaily - the EXACT same
       // path 17-H took when candles were inline (synchronous refit, boardFitMatches tolerance, every field copied
       // from the refit) - so the row ends up byte-identical to 17-H's rendering, not a fresh approximation of it.
@@ -5227,24 +5224,19 @@ async function openDetail(r) {
   // Step 11-D D-2 (H10): venue ticker at detail-open only, research mode only; display-only, never gates, never blocks.
   if (RESEARCH_MODE_UI && r.researchRow) { try { researchQuoteRefresh(r); } catch (e) {} }
   if(r.candles) {
-    /* item 75-C: with D and Live off (the default) c75Render runs exactly the two calls that stood here - buildChart(r); p3PlaceLegend(); */
-    c75Render(r);   // Step 17-A: the research legend lives in the hover key popover
-    try { c75LiveStart(r); } catch (e75c) {}
+    buildChart(r);
+    p3PlaceLegend();   // Step 17-A: the research legend lives in the hover key popover
   } else if (r.boardRow && r.researchRow && r.researchRow.candlesRef) {
     // 17-H Amendment A: the fetch above failed (404, lastId drift, or a sha256 mismatch) - boardFetchCandles()
     // already console.warn'd the reason with this coin's cgId. The row itself stays exactly as rendered above;
     // only the chart pane is affected.
     if(detailChart){detailChart.remove();detailChart=null;}
-    try { ovl75Teardown(); } catch (e75) {}   /* item 75h */
-    try { c75Reset(r); } catch (e75c) {}   /* item 75-C */
     document.getElementById('detail-chart').innerHTML = '<div class="state-view" style="height:100%"><div class="state-title">Candles unavailable</div><div class="state-sub">Could not load this coin\'s candle window from data/cache.</div></div>';
   } else {
     // Cached candidate - chart-only geometry (candles/pivotLows/supSlope/supIntercept)
     // isn't retained in the localStorage cache to keep it small. Re-run a scan this
     // session to view the chart, per Ryan's 2026-07-03 call to keep the cache lean.
     if(detailChart){detailChart.remove();detailChart=null;}
-    try { ovl75Teardown(); } catch (e75) {}   /* item 75h */
-    try { c75Reset(r); } catch (e75c) {}   /* item 75-C */
     document.getElementById('detail-chart').innerHTML = '<div class="state-view" style="height:100%"><div class="state-title">No chart for cached data</div><div class="state-sub">Run scan for a fresh session to view this coin\'s chart.</div></div>';
   }
 }
@@ -5469,7 +5461,6 @@ function buildChart(r) {
     timeScale:{borderColor:'#1e2035',timeVisible:true,rightOffset:RESEARCH_MODE_UI?16:3}
   });
   detailChart=chart;
-  try { ovl75Track(chart); } catch (e75) {}   /* item 75i: records the series added to this chart; changes nothing by itself */
   // G1 (Remediation spec, 2026-09-22): priceFormat precision keyed off the coin's own price -
   // see pricePrecision()'s own comment. Without this the axis/tooltip fall back to the library
   // default (2dp, minMove 0.01), which is why every sub-cent coin's axis used to read "0.02".
@@ -5585,8 +5576,6 @@ function buildChart(r) {
   try { pane52nHome(); } catch (e) {}   /* item 52n */
   try { if (window.RDepth52) RDepth52.radarAttach(chart, cs, r, container); } catch (e) {}   /* item 52c */
   try { pane52nOrder(); } catch (e) {}   /* item 52n */
-  try { c75Hook(chart, cs, r, volSeries, container); } catch (e75c) {}   /* item 75-C: live bars on a fit row's daily chart (does nothing unless Live is on and bars arrived) */
-  try { ovl74Attach(chart, cs, r, container); } catch (e) {}   /* item 74: momentum overlay chips (display only; adds nothing to the chart while every chip is off) */
   // Indicator Upgrades Group 4, item 4 (2026-09-21), confirmed live by Ryan: applyOptions
   // alone resizes the canvas but never recomputes bar spacing, so growing the panel left
   // blank canvas past the real data and shrinking it clipped the oldest candles off-screen
@@ -5606,980 +5595,6 @@ function buildChart(r) {
   // later, not visibly delayed.
   var roD=new ResizeObserver(function(entries){if(chart!==detailChart){roD.disconnect();return;}/* item 52k: a chart the page has replaced or removed is never resized (was: 'Object is disposed' after two coin opens + Expand) */for(var i=0;i<entries.length;i++){chart.applyOptions({width:entries[i].contentRect.width,height:entries[i].contentRect.height});chart.timeScale().fitContent();}if(detailBandsEl){var rC=chart,rO=detailOverlay,rT=detailTriggers,rCa=detailCandles,rB=detailBandsEl,rCs=cs,rG=detailCandlesGrid;requestAnimationFrame(function(){renderPatternBands(rO,rT,rC,rCa,rB,rCs,rG);});}});roD.observe(container);
 }
-
-/* ===== item 74: momentum overlay overlays on the detail chart (display only) =====================================
-   Draws Radar's momentum-overlay indicators (indicators-core.js -> window.RadarIndicators) on the live
-   detail chart. Nothing here feeds a verdict, gate, score, order or capture file; nothing is read back from it.
-   - One chip per indicator in a "momentum overlays" row under the chart; every chip is OFF by default; the on/off set
-     is kept in sessionStorage (OVL74_KEY) - the same store the depth / fib layer toggles use (rd52n.layers).
-   - With every chip off this code adds no series, no subscription and changes no chart option.
-   - Item 75-A (2026-12-13): indicators are computed on the full cached daily series and re-indexed to the window
-     (RadarIndicators.computeWindow); nothing is shaded or suppressed for a short history - the readout notes it.
-   - Lower panes (Signal Line, Stochastic Wave, Smoothed RSI) are separate chart instances stacked directly under the price chart,
-     inside the same host (#chart-wrap), each with its own right axis; the time axis and the crosshair are synced
-     both ways, and Expand / Full screen carry them because they live in the host (item 75h).
-   - ATR fill, ERI block boxes, bells and the TSI zones / dots are painted by a series primitive (canvas), never by
-     extra series, so they cannot move the price scale or add time points.
-   - "Fit: plan | Fit: candles" (item 75i) is at the end of this block.
-   - Daily candles only: on a 4-day chart the chips are shown disabled and nothing is drawn (no silent resampling). */
-var OVL74_KEY = 'radar.ovl74.chips';
-var OVL75_COUNT_MIN_BS = 6;   /* item 75-B: count digits are drawn only at a bar spacing of at least this many px */
-var OVL75_FIT_KEY = 'radar.fit75';
-var OVL75_PANE_H = 170, OVL75_PANE_H_FS = 200, OVL75_PRICE_MIN_FS = 320, OVL75_WARM = 60, OVL75_FIT_MARGIN = [0.04, 0.08];
-var OVL74_NOTE = "Radar's own calculation - display only.";
-var OVL74_DEFS = [
-  { key: 'trend', label: 'Trend Line', lower: false, tip: 'Trend Line (Trend Pro): a slow trend line on the price chart (a Hull-style average built from Wilder averages), green while it rises and red while it falls. Count: every bar with MACD above its 9-bar EMA signal that closes above the close 4 bars earlier is numbered, 1 to 9 and then 1 again; the count starts over only after a bar with MACD at or under its signal that closes below the close 4 bars earlier, and any other bar just pauses it. Bells: the bar numbered 1 at the start of a count rings - 🔔 (early) if MACD is below zero on that bar, 🛎 (trend) if it is at or above zero. The bar numbered 2 gets a light green band. The numbers are drawn above the candles when the chart is zoomed in enough to read them (full screen, or fewer bars in view); the readout always shows the count.' },
-  { key: 'atr', label: 'ATR Trails', lower: false, tip: 'ATR Trails (Dynamic ATR): two ratcheting trailing stops. Solid line = slow trail (3 x ATR 10); lighter line = fast trail (0.5 x ATR 5). Both are green and the area between them is shaded green while the fast trail is above the slow one (long), red while below (short). Entry = the fast trail moves above the slow one; Exit = it moves below. The original\'s special yellow / blue candles are not drawn.' },
-  { key: 'eri', label: 'Reversal Arrows', lower: false, tip: 'Reversal Arrows (ERI PRO): arrows where a 5-bar closes-only stochastic turns back up through 20 (or down through 80) after being deep (10 / 90; the stronger "ideal" arrows after 3 / 97) with the close inside the Keltner channel (EMA 20 +/- 1 x ATR 10, drawn dashed). Boxes = price gaps left by an unusually large candle that are still live (bullish green, bearish red), drawn from the bar before the gap formed to 5 bars after it and split at the midpoint; a block is removed, and no longer drawn, once price trades back through its bottom. Blocks are approximate: the cached history may not reach the coin\'s first bar and the size test uses a whole-history mean.' },
-  { key: 'sig', label: 'MACD Cross', lower: true, tip: 'MACD Cross (Signal Line Pro; own pane): MACD (EMA 12 - EMA 26) and its signal, a 9-bar SIMPLE average of MACD. Dots mark where MACD crosses the signal (green up, red down). A light green band marks every bar on which the Trend Line count stands at 2, including bars where it is paused at 2 (shown whether or not the Trend Line chip is on).' },
-  { key: 'tsi', label: 'Stochastic Wave', lower: true, tip: 'Stochastic Wave (TSI PRO; own pane, 0-100): a smoothed 14-bar closes-only stochastic and its 3-bar EMA signal, with lines at 20 and 80 and shaded zones under 20 and over 80. A dot on the line is green when the line is above its signal and the Hull MA 13 is rising, red when below and falling. OS = green under 20 (oversold alert); OB = red over 80 (overbought alert); a run of consecutive alert bars is marked once, at its first bar. A light green band marks every bar on which the Trend Line count stands at 2, including bars where it is paused at 2 (shown whether or not the Trend Line chip is on).' },
-  { key: 'rsi', label: 'Smoothed RSI', lower: true, tip: 'Smoothed RSI (RSI PRO; own pane, 0-100): a lightly smoothed RSI 14 (2-bar EMA) and its 14-bar simple average, with levels at 30 / 50 / 70. The original\'s divergence circles are not reproduced.' },
-  { key: 'scr', label: 'Daily Arrow', lower: false, tip: 'Daily Arrow (Screener D), daily only: StochRSI (14, 14, 3, 3) - up when K is above D. Shown as a "D" badge next to the price in the pane header. The weekly, 4h and 1h arrows are not shown (this page holds daily candles only).' }
-];
-var ovl74Mount = null;   // the mount on the live detail chart (one at a time, like detailChart)
-function ovl74Read() {
-  var v = {};
-  try { var j = JSON.parse(sessionStorage.getItem(OVL74_KEY) || 'null'); if (j && typeof j === 'object') OVL74_DEFS.forEach(function (d) { if (j[d.key] === true) v[d.key] = true; }); } catch (e) {}
-  return v;
-}
-function ovl74Save(v) { var o = {}; OVL74_DEFS.forEach(function (d) { if (v[d.key]) o[d.key] = true; }); try { sessionStorage.setItem(OVL74_KEY, JSON.stringify(o)); } catch (e) {} }
-function ovl74Css() {
-  if (document.getElementById('ovl74-css')) return;
-  var st = document.createElement('style'); st.id = 'ovl74-css';
-  st.textContent =
-    '.ovl74-bar{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:5px 12px;font-size:10px;color:var(--muted,#9aa3b2);border-bottom:1px solid var(--border,#1e2035)}' +
-    '.ovl74-bar .ovl74-t{font-weight:700;letter-spacing:.3px;text-transform:uppercase;margin-right:4px;cursor:help}.ovl74-bar .ovl74-gl{font-size:11px;color:#7b6ef6;text-decoration:none;margin-left:6px;white-space:nowrap}.ovl74-bar .ovl74-gl:hover{text-decoration:underline}' +
-    '.ovl74-chip{font:inherit;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;border:1px solid var(--border2,#3a3e5a);background:transparent;color:var(--text2,#c5c9d8);cursor:pointer}' +
-    '.ovl74-chip:hover{border-color:#7b6ef6}.ovl74-chip.on{background:rgba(123,110,246,.22);border-color:#7b6ef6;color:var(--text,#e6e8f0)}' +
-    '.ovl74-chip:disabled{opacity:.45;cursor:not-allowed}' +
-    '.ovl74-read{flex:1 1 100%;font-size:11px;line-height:1.5;color:var(--text2,#c5c9d8);min-height:0}.ovl74-read:empty{display:none}.ovl74-read span{margin-right:10px;white-space:nowrap}.ovl74-read .g{color:#2fd3a0}.ovl74-read .r{color:#ff7a88}.ovl74-read .m{color:var(--muted,#9aa3b2)}' +
-    '.ovl75-panes{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--bg,#0b0c14)}' +
-    '.ovl75-pane{position:relative;width:100%;overflow:hidden}.ovl75-pane-chart{width:100%;height:100%}' +
-    '.ovl75-pane::before{content:"";position:absolute;left:0;right:0;top:0;height:0;border-top:1px solid rgba(157,163,180,.35);z-index:4;pointer-events:none}' +
-    '.ovl75-edge{position:absolute;left:50%;transform:translateX(-50%);z-index:4;pointer-events:auto;cursor:help;font-size:11px;font-weight:600;line-height:18px;padding:0 8px;border-radius:3px;background:rgba(20,22,38,.9);border:1px solid var(--border2,#3a3e5a);color:var(--text2,#c5c9d8);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}' +
-    '.ovl74-lab{position:absolute;left:8px;top:3px;z-index:4;font-size:11px;font-weight:600;color:var(--muted,#9aa3b2);background:rgba(11,12,20,.7);padding:0 4px;border-radius:2px;pointer-events:auto;cursor:help}' +
-    '.ovl74-scr{display:inline-block;margin-top:2px;font-size:10px;font-weight:700;padding:0 6px;border-radius:3px;border:1px solid var(--border2,#3a3e5a);cursor:help}.ovl74-scr.up{color:#2fd3a0;border-color:rgba(47,211,160,.55)}.ovl74-scr.dn{color:#ff7a88;border-color:rgba(255,92,108,.55)}' +
-    /* item 75i: each lower pane adds 170 px under the price chart, which keeps its own 260 / 560 px (in full screen the host is sized by the overlay and the panes are 200 px) */
-    '#chart-wrap.ovl74-n1{height:430px}#chart-wrap.ovl74-n2{height:600px}#chart-wrap.ovl74-n3{height:770px}' +
-    '#chart-wrap.expanded.ovl74-n1{height:730px}#chart-wrap.expanded.ovl74-n2{height:900px}#chart-wrap.expanded.ovl74-n3{height:1070px}' +
-    '#chart-wrap.ovl74-n1,#chart-wrap.ovl74-n2,#chart-wrap.ovl74-n3,#chart-wrap.ovl75-nt{transition:none}';
-  document.head.appendChild(st);
-}
-/* the chip row: created once, kept directly under #chart-wrap. Its class starts with "rd52-" on purpose: the full-screen
-   overlay (item 52l) carries every "rd52-" sibling that follows the chart into its control band, and stops at the first
-   sibling that is not one - so this row travels with the chart and does not cut the depth controls off from it. */
-function ovl74Bar(wrap) {
-  var bar = document.getElementById('ovl74-bar');
-  if (!bar) {
-    bar = document.createElement('div'); bar.id = 'ovl74-bar'; bar.className = 'rd52-ovl74 ovl74-bar';
-    var t = document.createElement('span'); t.className = 'ovl74-t'; t.textContent = 'Momentum overlays'; t.title = 'Each chip draws one indicator. ' + OVL74_NOTE + ' Display only: none of this feeds Radar\'s verdicts.'; bar.appendChild(t);
-    OVL74_DEFS.forEach(function (d) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'ovl74-chip'; b.setAttribute('data-ovl74', d.key); b.setAttribute('aria-pressed', 'false'); b.textContent = d.label; b.title = d.tip + ' ' + OVL74_NOTE;
-      b.addEventListener('click', function () { ovl74Toggle(d.key); });
-      bar.appendChild(b);
-    });
-    try { c75BarBtns(bar); } catch (e75c) {}   /* item 75-C: D | W and Live */
-    var gl = document.createElement('a'); gl.className = 'ovl74-gl'; gl.href = 'glossary.html#momentum-overlays'; gl.target = '_blank'; gl.rel = 'noopener'; gl.textContent = 'glossary \u24D8'; gl.title = 'What each indicator and mark means (opens the glossary)'; bar.appendChild(gl);   /* item 76 */
-    var rd = document.createElement('div'); rd.id = 'ovl74-read'; rd.className = 'ovl74-read'; rd.title = 'Values at the bar under the crosshair (the last bar when the pointer is off the chart). ' + OVL74_NOTE; bar.appendChild(rd);
-  }
-  if (wrap && wrap.parentNode && (bar.parentNode !== wrap.parentNode || bar.previousSibling !== wrap) && !(window.RDepth52 && RDepth52.fs52l && RDepth52.fs52l.isOpen && RDepth52.fs52l.isOpen())) wrap.parentNode.insertBefore(bar, wrap.nextSibling);
-  return bar;
-}
-function ovl74Chips(state, daily) {
-  var bar = document.getElementById('ovl74-bar'); if (!bar) return;
-  try { c75Dis(!daily); } catch (e75c) {}   /* item 75-C: no daily candles = the view buttons are disabled with the chips */
-  var bs = bar.querySelectorAll('[data-ovl74]');
-  for (var i = 0; i < bs.length; i++) {
-    var k = bs[i].getAttribute('data-ovl74'), on = !!state[k];
-    bs[i].classList.toggle('on', on); bs[i].setAttribute('aria-pressed', on ? 'true' : 'false'); bs[i].disabled = !daily;
-  }
-}
-function ovl74IsDaily(candles) {
-  if (!candles || candles.length < 2) return false;
-  var n = candles.length, step = (candles[n - 1].time - candles[0].time) / (n - 1);
-  return step > 0.5 * 86400 && step < 2 * 86400;
-}
-/* called at the end of buildChart (after the depth mount), once per chart build */
-function ovl74Attach(chart, cs, r, container) {
-  try { ovl75Teardown(); } catch (e) {}
-  ovl74Mount = null;
-  try { ovl75FitAttach(chart, cs, r, container); } catch (e) {}   /* item 75i: Fit toggle (touches nothing while "Fit: plan" is selected) */
-  if (!window.RadarIndicators || !chart || !cs || !r || !container || !container.parentNode) return null;
-  ovl74Css();
-  var wrap = container.parentNode;
-  wrap.classList.remove('ovl74-n1', 'ovl74-n2', 'ovl74-n3');
-  ovl74Bar(wrap);
-  var v75 = (C75.view && C75.view.r === r) ? C75.view : null;   /* item 75-C: a view chart (no-fit / weekly / live bars) hands its own series to the overlays */
-  var m = { chart: chart, cs: cs, r: r, container: container, wrap: wrap, candles: v75 ? v75.candles : (r.candles || []), daily: v75 ? (v75.tf === 'W' ? v75.candles.length >= 2 : ovl74IsDaily(v75.candles)) : ovl74IsDaily(r.candles), wk75: !!(v75 && v75.tf === 'W'), state: ovl74Read(), data: null, parts: {}, hi: null, lo: null, sub: null, ro: null, idx: null, pp: pricePrecision(r.price),
-    panes: {}, nPanes: 0, panesEl: null, prim: null, fs: false, syncing: 0, lead: null, xsync: false, hover: {}, active: null, guard: false, applyOrig: chart.applyOptions, applyOwn: Object.prototype.hasOwnProperty.call(chart, 'applyOptions'), onRange: null, raf: 0, minW: false, tsHidden: false, dead: false };
-  ovl74Mount = m;
-  ovl74Chips(m.state, m.daily);
-  var rd = document.getElementById('ovl74-read'); if (rd) rd.innerHTML = m.daily ? '' : '<span class="m">daily candles only - this chart is on ' + (m.candles.length < 2 ? 'too few' : 'non-daily') + ' bars, so the momentum overlays are not drawn</span>';
-  ovl74ScreenerBadge(m);
-  if (!m.daily) return m;
-  OVL74_DEFS.forEach(function (d) { if (m.state[d.key]) { try { ovl74Draw(m, d.key); } catch (e) { try { console.warn('item 74: ' + d.key + ' failed: ' + (e && e.message)); } catch (e2) {} } } });
-  ovl74Sync(m);
-  return m;
-}
-function ovl74Live(m) { return !!m && !m.dead && m === ovl74Mount && m.chart === detailChart; }
-function ovl74Toggle(key) {
-  var m = ovl74Mount, state = m ? m.state : ovl74Read();
-  if (m && !m.daily) return;
-  state[key] = !state[key]; ovl74Save(state);
-  ovl74Chips(state, m ? m.daily : true);
-  if (!ovl74Live(m)) return;
-  try { if (state[key]) ovl74Draw(m, key); else ovl74Undraw(m, key); } catch (e) { try { console.warn('item 74: ' + key + ' failed: ' + (e && e.message)); } catch (e2) {} }
-  ovl74Sync(m);
-}
-/* item 75a: the full cached daily series (every ohlcDaily bar up to the window's last bar) kept by boardFetchCandles on the cache entry and on the row */
-function ovl75Full(r) {
-  if (C75.view && C75.view.r === r) return (Array.isArray(C75.view.full) && C75.view.full.length) ? C75.view.full : null;   /* item 75-C */
-  var f = null;
-  try { f = r && r.candlesFull; if (!f && r && r.cgId && typeof CANDLE_CACHE !== 'undefined' && CANDLE_CACHE[r.cgId]) f = CANDLE_CACHE[r.cgId].full; } catch (e) {}
-  return Array.isArray(f) && f.length ? f : null;
-}
-/* item 75a: indicators run on the full series and are re-indexed to the 150-bar window; with no full series on hand the window itself is used
-   (computeWindow(window, window) = computeAll(window)). Nothing is shaded or suppressed for a short history (revision 2026-12-13: a short
-   cache is a young coin's whole history and the original draws its early signals); the readout only notes how far back the history goes. */
-function ovl74Data(m) {
-  if (!m.data) {
-    var full = ovl75Full(m.r);
-    m.data = RadarIndicators.computeWindow(full || m.candles, m.candles, { fullHistory: false, warmBars: OVL75_WARM });
-  }
-  return m.data;
-}
-function ovl74Line(m, arr, colorFn) {
-  var c = m.candles, out = new Array(c.length);
-  for (var i = 0; i < c.length; i++) { if (arr[i] == null) out[i] = { time: c[i].time }; else { out[i] = { time: c[i].time, value: arr[i] }; if (colorFn) { var col = colorFn(i); if (col) out[i].color = col; } } }
-  return out;
-}
-function ovl74Opts(o) { var b = { priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }; for (var k in o) b[k] = o[k]; return b; }
-function ovl74Fix100() { return { priceRange: { minValue: 0, maxValue: 100 } }; }
-/* Signal Line pane: auto-scaled, symmetric around 0 */
-function ovl75Sym(orig) {
-  var a = orig(); if (!a || !a.priceRange) return a;
-  var M = Math.max(Math.abs(a.priceRange.minValue), Math.abs(a.priceRange.maxValue)); if (!(M > 0)) return a;
-  return { priceRange: { minValue: -M, maxValue: M }, margins: a.margins };
-}
-/* ATR Trails state per bar: +1 long while the fast trail is above the slow one, -1 short while below (an exact tie keeps the previous state) */
-function ovl75AtrState(D) {
-  var f = D.atr.fast, s = D.atr.slow, out = new Array(f.length), prev = null;
-  for (var i = 0; i < f.length; i++) { if (f[i] == null || s[i] == null) { out[i] = null; continue; } prev = f[i] > s[i] ? 1 : f[i] < s[i] ? -1 : prev; out[i] = prev; }
-  return out;
-}
-/* a canvas primitive (lightweight-charts 4.1 series primitive): drawBottom is painted under the series, drawTop over them; it is never part of autoscale */
-function ovl75Prim(drawBottom, drawTop) {
-  var req = null;
-  function view(z, fn) {
-    var rend = { draw: function (target) { try { target.useMediaCoordinateSpace(function (sc) { fn(sc.context, sc.mediaSize); }); } catch (e) {} } };
-    return { zOrder: function () { return z; }, renderer: function () { return rend; } };
-  }
-  var views = []; if (drawBottom) views.push(view('bottom', drawBottom)); if (drawTop) views.push(view('top', drawTop));
-  return { paneViews: function () { return views; }, updateAllViews: function () {}, attached: function (p) { req = p && p.requestUpdate; }, detached: function () { req = null; }, update: function () { try { if (req) req(); } catch (e) {} } };
-}
-/* logical index of the window's first candle on a chart (0 unless a series on that chart starts earlier) */
-function ovl75Base(chart, t0) {
-  try { var ts = chart.timeScale(), x = ts.timeToCoordinate(t0); if (x == null) return 0; var l = ts.coordinateToLogical(x); return (typeof l === 'number' && isFinite(l)) ? l : 0; } catch (e) { return 0; }
-}
-/* x pixel of window bar i (bar centre) on a chart; i may be negative or past the last bar */
-function ovl75X(chart, base, i) { try { var x = chart.timeScale().logicalToCoordinate(base + i); return (typeof x === 'number' && isFinite(x)) ? x : null; } catch (e) { return null; } }
-/* price-pane drawing: count bands (item 75-B), ATR Trails fill, ERI block boxes (under the candles); count digits (item 75-B) and bells (over them) */
-/* item 75-B: light green vertical bands, one bar wide and the full pane height, on the bars flagged in `flags` (drawn from a 'bottom' primitive view, so behind the data) */
-function ovl75Bands(ctx, size, ch, base, flags) {
-  if (!flags || !flags.length) return;
-  var xa = ovl75X(ch, base, 0), xb = ovl75X(ch, base, 1), bs = (xa != null && xb != null && Math.abs(xb - xa) > 0) ? Math.abs(xb - xa) : 6, w = Math.max(1, Math.round(bs));
-  ctx.save(); ctx.fillStyle = 'rgba(47,211,160,0.14)';
-  for (var i = 0; i < flags.length; i++) { if (flags[i] !== true) continue; var x = ovl75X(ch, base, i); if (x == null || x < -w || x > size.width + w) continue; ctx.fillRect(Math.round(x - w / 2), 0, w, size.height); }
-  ctx.restore();
-}
-function ovl75PriceBottom(m, ctx, size) {
-  if (!ovl74Live(m)) return;
-  if (m.parts.trend) { try { ovl75Bands(ctx, size, m.chart, ovl75Base(m.chart, m.candles[0].time), ovl74Data(m).trend.stripe); } catch (e75b) {} }   /* item 75-B: the bar numbered 2 */
-  var D = ovl74Data(m), ch = m.chart, cs = m.cs, base = ovl75Base(ch, m.candles[0].time), n = m.candles.length, i;
-  var Y = function (p) { var y = cs.priceToCoordinate(p); return (typeof y === 'number' && isFinite(y)) ? y : null; };
-  if (m.parts.atr) {
-    var st = m.parts.atr.st, f = D.atr.fast, s = D.atr.slow;
-    for (i = 1; i < n; i++) {
-      if (f[i] == null || s[i] == null || f[i - 1] == null || s[i - 1] == null || st[i] == null) continue;
-      var xa = ovl75X(ch, base, i - 1), xb = ovl75X(ch, base, i), y1 = Y(f[i - 1]), y2 = Y(f[i]), y3 = Y(s[i]), y4 = Y(s[i - 1]);
-      if (xa == null || xb == null || y1 == null || y2 == null || y3 == null || y4 == null) continue;
-      ctx.fillStyle = st[i] === 1 ? 'rgba(47,211,160,.13)' : 'rgba(255,92,108,.13)';
-      ctx.beginPath(); ctx.moveTo(xa, y1); ctx.lineTo(xb, y2); ctx.lineTo(xb, y3); ctx.lineTo(xa, y4); ctx.closePath(); ctx.fill();
-    }
-  }
-  if (m.parts.eri) {
-    (D.eri.boxes || []).forEach(function (b) {
-      var x0 = ovl75X(ch, base, b.boxFrom), x1 = ovl75X(ch, base, b.boxTo), yb = Y(b.bottom), ym = Y(b.mid), yt = Y(b.top);
-      if (x0 == null || x1 == null || yb == null || ym == null || yt == null) return;
-      var rgb = b.type === 'bull' ? '47,211,160' : '255,92,108', w = x1 - x0;
-      ctx.fillStyle = 'rgba(' + rgb + ',.16)'; ctx.fillRect(x0, Math.min(yb, ym), w, Math.abs(yb - ym));
-      ctx.fillStyle = 'rgba(' + rgb + ',.30)'; ctx.fillRect(x0, Math.min(ym, yt), w, Math.abs(ym - yt));
-      ctx.strokeStyle = 'rgba(' + rgb + ',.75)'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(x0) + 0.5, Math.round(Math.min(yb, yt)) + 0.5, Math.round(w), Math.round(Math.abs(yb - yt)));
-      ctx.beginPath(); ctx.moveTo(x0, Math.round(ym) + 0.5); ctx.lineTo(x1, Math.round(ym) + 0.5); ctx.stroke();
-    });
-  }
-}
-/* how far the library's own "above bar" markers on window bar i reach above the high (its stacking rule), so a bell is drawn clear of them */
-function ovl75AboveReach(m, i, bs) {
-  var sh = Math.min(Math.max(bs, 12), 30), mar = Math.max(sh * 0.1, 3), off = mar, list = m.above || [], t = m.candles[i].time;
-  for (var k = 0; k < list.length; k++) if (list[k].time === t) off += Math.ceil(sh) * Math.max(list[k].size || 1, 0) + mar + (list[k].text ? 12 * 1.2 : 0);
-  return off;
-}
-function ovl75PriceTop(m, ctx, size) {
-  if (!ovl74Live(m) || !m.parts.trend) return;
-  var D = ovl74Data(m), ch = m.chart, base = ovl75Base(ch, m.candles[0].time), px = m.fs ? 17 : 14;
-  var xa = ovl75X(ch, base, 0), xb = ovl75X(ch, base, 1), bs = (xa != null && xb != null) ? Math.abs(xb - xa) : 6;
-  var cnt = D.trend.count, cpx = m.fs ? 13 : 11;
-  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  /* item 75-B: the count label, a small digit just above the candle's high (above the library's own markers when the bar has any) */
-  var cshow = !!cnt && bs >= OVL75_COUNT_MIN_BS;   /* digits only when the bars are wide enough to read them; re-evaluated on every draw, so zooming / full screen / resizing shows and hides them */
-  if (cshow) { ctx.font = '600 ' + cpx + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'; ctx.fillStyle = 'rgba(47,211,160,0.8)';
-    for (var ci = 0; ci < cnt.length && ci < m.candles.length; ci++) { if (!(cnt[ci] > 0)) continue; var cx = ovl75X(ch, base, ci), cy = m.cs.priceToCoordinate(m.candles[ci].high); if (cx == null || cx < -20 || cx > size.width + 20 || typeof cy !== 'number' || !isFinite(cy)) continue; ctx.fillText(String(cnt[ci]), cx, Math.max(cpx + 1, cy - ovl75AboveReach(m, ci, bs) + 1)); } }
-  ctx.font = px + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  D.trend.bells.forEach(function (e) {
-    var c = m.candles[e.i]; if (!c) return;
-    var x = ovl75X(ch, base, e.i), y = m.cs.priceToCoordinate(c.high); if (x == null || typeof y !== 'number' || !isFinite(y)) return;
-    y = Math.max(px + 2, y - ovl75AboveReach(m, e.i, bs) - (cshow && cnt[e.i] > 0 ? cpx + 1 : 0));   /* item 75-B: a bell sits above its bar's count digit (when digits are drawn) */
-    ctx.fillStyle = e.type === 'bell' ? '#f5c542' : '#d9a441'; ctx.fillText(e.type === 'bell' ? '🔔' : '🛎', x, y);
-  });
-  ctx.restore();
-}
-/* candle-anchored markers (Entry / Exit, ERI arrows) ride on two invisible carrier series (the highs and the lows), never on the
-   candlestick series: the page's own code replaces that series' whole marker list on every pattern toggle. */
-function ovl74Carriers(m) {
-  if (m.hi) return;
-  var o = ovl74Opts({ color: 'rgba(0,0,0,0)', lineWidth: 1, autoscaleInfoProvider: function () { return null; } });
-  m.hi = m.chart.addLineSeries(o); m.lo = m.chart.addLineSeries(o);
-  m.hi.setData(m.candles.map(function (c) { return { time: c.time, value: c.high }; }));
-  m.lo.setData(m.candles.map(function (c) { return { time: c.time, value: c.low }; }));
-}
-/* item 75i: marks one size step larger than item 74 drew them, one more in full screen (bells are text: 14 px, 17 px in full screen) */
-function ovl74Marks(m) {
-  var D = ovl74Data(m), above = [], below = [], G = '#2fd3a0', R = '#ff7a88', k = m.fs ? 1 : 0;
-  var mk = function (e, pos, color, shape, text, size) { return { time: e.time, position: pos, color: color, shape: shape, text: text, size: size }; };
-  if (m.parts.atr) D.atr.events.forEach(function (e) { if (e.type === 'exit') above.push(mk(e, 'aboveBar', R, 'arrowDown', 'Exit', 2 + k)); else below.push(mk(e, 'belowBar', G, 'arrowUp', 'Entry', 2 + k)); });
-  if (m.parts.eri) D.eri.arrows.forEach(function (e) {
-    if (e.type === 'down') above.push(e.ideal ? mk(e, 'aboveBar', '#ff4d5e', 'arrowDown', 'Rev★', 3 + k) : mk(e, 'aboveBar', 'rgba(255,122,136,.6)', 'arrowDown', 'Rev', 2 + k));
-    else below.push(e.ideal ? mk(e, 'belowBar', '#00e0a0', 'arrowUp', 'Rev★', 3 + k) : mk(e, 'belowBar', 'rgba(47,211,160,.6)', 'arrowUp', 'Rev', 2 + k));
-  });
-  m.above = above;
-  if (!above.length && !below.length) { if (m.hi) { try { m.chart.removeSeries(m.hi); m.chart.removeSeries(m.lo); } catch (e) {} m.hi = m.lo = null; } return; }
-  ovl74Carriers(m);
-  var byT = function (a, b) { return a.time - b.time; };
-  m.hi.setMarkers(above.sort(byT)); m.lo.setMarkers(below.sort(byT));
-}
-/* lower-pane markers: Signal Line cross dots; TSI one OB / OS mark per run of consecutive bars, placed on the inner side of the line so it stays inside the pane */
-function ovl75PaneMarks(m) {
-  var D = ovl74Data(m), G = '#2fd3a0', R = '#ff7a88', k = m.fs ? 1 : 0, p;
-  if ((p = m.panes.sig)) p.main.setMarkers(D.signalLine.events.map(function (e) { return { time: e.time, position: 'inBar', color: e.type === 'crossUp' ? G : R, shape: 'circle', text: '', size: 1 + k }; }));
-  if ((p = m.panes.tsi)) p.main.setMarkers(RadarIndicators.runStarts(D.tsi.events).map(function (e) { return e.type === 'oversold' ? { time: e.time, position: 'aboveBar', color: G, shape: 'arrowUp', text: 'OS', size: 1 + k } : { time: e.time, position: 'belowBar', color: R, shape: 'arrowDown', text: 'OB', size: 1 + k }; }));
-}
-function ovl74Draw(m, key) {
-  if (m.parts[key]) return;
-  var D = ovl74Data(m), ch = m.chart, S = [], pf = { type: 'price', precision: m.pp, minMove: Math.pow(10, -m.pp) };
-  var G = '#2fd3a0', R = '#ff7a88', part = { series: S };
-  if (key === 'trend') {
-    var tl = ch.addLineSeries(ovl74Opts({ color: G, lineWidth: 2, priceFormat: pf })); tl.setData(ovl74Line(m, D.trend.line, function (i) { return D.trend.dir[i] === -1 ? R : D.trend.dir[i] === 1 ? G : '#9aa3b2'; })); S.push(tl);
-  } else if (key === 'atr') {
-    /* item 75d: both trails green while long (fast above slow) and red while short; the area between them is filled by the price primitive */
-    var st = ovl75AtrState(D), colS = function (i) { return st[i] === 1 ? G : st[i] === -1 ? R : '#9aa3b2'; }, colF = function (i) { return st[i] === 1 ? 'rgba(47,211,160,.8)' : st[i] === -1 ? 'rgba(255,122,136,.8)' : 'rgba(154,163,178,.8)'; };
-    var sl = ch.addLineSeries(ovl74Opts({ color: G, lineWidth: 2, priceFormat: pf })); sl.setData(ovl74Line(m, D.atr.slow, colS)); S.push(sl);
-    var fl = ch.addLineSeries(ovl74Opts({ color: G, lineWidth: 2, lineStyle: 0, priceFormat: pf })); fl.setData(ovl74Line(m, D.atr.fast, colF)); S.push(fl);
-    part.st = st;
-  } else if (key === 'eri') {
-    var kc = 'rgba(123,110,246,.6)';
-    [[D.eri.upper, 2], [D.eri.lower, 2], [D.eri.mid, 3]].forEach(function (x) { var s = ch.addLineSeries(ovl74Opts({ color: kc, lineWidth: 2, lineStyle: x[1], priceFormat: pf })); s.setData(ovl74Line(m, x[0])); S.push(s); });
-    /* item 75b: the live block boxes are drawn by the price primitive (bar t-1 to bar t+5, split at the mid level) */
-  } else if (key === 'sig' || key === 'tsi' || key === 'rsi') {
-    part.pane = ovl75PaneCreate(m, key);
-  }
-  m.parts[key] = part;
-}
-function ovl74Undraw(m, key) {
-  var p = m.parts[key]; if (!p) return;
-  p.series.forEach(function (s) { try { m.chart.removeSeries(s); } catch (e) {} });
-  if (p.pane) ovl75PaneDestroy(m, key);
-  delete m.parts[key];
-}
-/* ---- item 75h: lower panes = separate chart instances stacked under the price chart, inside the same host (#chart-wrap) ---- */
-var OVL75_PANE_LAB = { sig: 'MACD Cross · MACD / signal', tsi: 'Stochastic Wave · line / signal · bands 20 / 80', rsi: 'Smoothed RSI · line / average · 30 / 50 / 70' };
-function ovl75PaneCreate(m, key) {
-  var D = ovl74Data(m), def = OVL74_DEFS.filter(function (d) { return d.key === key; })[0];
-  if (!m.panesEl || m.panesEl.parentNode !== m.wrap) { m.panesEl = document.createElement('div'); m.panesEl.id = 'ovl75-panes'; m.panesEl.className = 'ovl75-panes'; m.wrap.appendChild(m.panesEl); }
-  var el = document.createElement('div'); el.className = 'ovl75-pane'; el.setAttribute('data-ovl75-pane', key);
-  var host = document.createElement('div'); host.className = 'ovl75-pane-chart'; el.appendChild(host);
-  var lab = document.createElement('div'); lab.className = 'ovl74-lab'; lab.textContent = OVL75_PANE_LAB[key] + ' \u24D8'; lab.title = def.tip + ' ' + OVL74_NOTE + ' Click for the glossary entry.'; lab.style.cursor = 'pointer'; lab.addEventListener('click', function () { try { window.open('glossary.html#m-ovl-' + ({ sig: 'macd', tsi: 'wave', rsi: 'rsi' })[key], '_blank', 'noopener'); } catch (e) {} });   /* item 76 */ el.appendChild(lab);
-  m.panesEl.appendChild(el);
-  var H = m.fs ? OVL75_PANE_H_FS : OVL75_PANE_H;
-  var ch = LightweightCharts.createChart(host, {
-    width: Math.max(1, m.wrap.clientWidth), height: H,
-    layout: { background: { color: '#0b0c14' }, textColor: '#6b7280' },
-    grid: { vertLines: { color: '#1e2035' }, horzLines: { color: '#1e2035' } },
-    crosshair: { mode: LightweightCharts.CrosshairMode.Normal, horzLine: { labelVisible: true } },
-    rightPriceScale: { borderColor: '#1e2035', scaleMargins: key === 'sig' ? { top: 0.16, bottom: 0.12 } : { top: 0.1, bottom: 0.08 } },   /* 0-100 panes: no tick above 100 / below 0 */
-    timeScale: { borderColor: '#1e2035', timeVisible: true, visible: false }
-  });
-  var pf = { type: 'price', precision: m.pp, minMove: Math.pow(10, -m.pp) }, p2 = { type: 'price', precision: 2, minMove: 0.01 }, G = '#2fd3a0', R = '#ff7a88';
-  var p = { key: key, el: el, chart: ch, main: null, vals: null, prim: null, onRange: null, onCross: null };
-  var lvl = function (s, v, style) { s.createPriceLine({ price: v, color: 'rgba(157,163,180,.45)', lineWidth: 1, lineStyle: style == null ? 2 : style, axisLabelVisible: false }); };
-  var zones = null;
-  if (key === 'sig') {
-    var ml = ch.addLineSeries(ovl74Opts({ color: '#5b8def', lineWidth: 2, priceFormat: pf, autoscaleInfoProvider: ovl75Sym })); ml.setData(ovl74Line(m, D.signalLine.macd));
-    var sg = ch.addLineSeries(ovl74Opts({ color: '#f5a623', lineWidth: 2, priceFormat: pf, autoscaleInfoProvider: ovl75Sym })); sg.setData(ovl74Line(m, D.signalLine.signal));
-    lvl(ml, 0); p.main = ml; p.vals = D.signalLine.macd;
-  } else if (key === 'tsi') {
-    /* item 75g: zones 80-100 (light red) and 0-20 (light green) painted by the pane primitive; a dot per bar on the line, coloured by state; no strip */
-    var t2 = ch.addLineSeries(ovl74Opts({ priceFormat: p2, autoscaleInfoProvider: ovl74Fix100, color: '#f472b6', lineWidth: 2 })); t2.setData(ovl74Line(m, D.tsi.signal));
-    var t1 = ch.addLineSeries(ovl74Opts({ priceFormat: p2, autoscaleInfoProvider: ovl74Fix100, color: '#22d3ee', lineWidth: 2 })); t1.setData(ovl74Line(m, D.tsi.line));
-    lvl(t1, 20); lvl(t1, 80); p.main = t1; p.vals = D.tsi.line; zones = [[80, 100, 'rgba(255,92,108,.10)'], [0, 20, 'rgba(47,211,160,.10)']];
-  } else {
-    var r2 = ch.addLineSeries(ovl74Opts({ priceFormat: p2, autoscaleInfoProvider: ovl74Fix100, color: '#f5a623', lineWidth: 2 })); r2.setData(ovl74Line(m, D.rsi.avg));
-    var r1 = ch.addLineSeries(ovl74Opts({ priceFormat: p2, autoscaleInfoProvider: ovl74Fix100, color: '#c084fc', lineWidth: 2 })); r1.setData(ovl74Line(m, D.rsi.line));
-    lvl(r1, 30); lvl(r1, 50, 3); lvl(r1, 70); p.main = r1; p.vals = D.rsi.line;
-  }
-  p.prim = ovl75Prim(function (ctx, size) {
-    if (key === 'sig' || key === 'tsi') { try { ovl75Bands(ctx, size, ch, 0, D.trend.stripeState); } catch (e75b) {} }   /* item 75-B: bars where the Trend Line count stands at 2 (first, so under the zones and lines) */
-    if (zones) zones.forEach(function (z) { var ya = p.main.priceToCoordinate(z[0]), yb = p.main.priceToCoordinate(z[1]); if (typeof ya === 'number' && typeof yb === 'number' && isFinite(ya) && isFinite(yb)) { ctx.fillStyle = z[2]; ctx.fillRect(0, Math.min(ya, yb), size.width, Math.abs(ya - yb)); } });
-  }, key !== 'tsi' ? null : function (ctx) {
-    /* one dot per bar on the TSI line: green / red by the bar state, none when neutral */
-    var rad = m.fs ? 3.5 : 3;
-    for (var i = 0; i < m.candles.length; i++) {
-      var v = D.tsi.state[i], y0 = D.tsi.line[i]; if ((v !== 1 && v !== -1) || y0 == null) continue;
-      var x = ovl75X(ch, 0, i), y = p.main.priceToCoordinate(y0); if (x == null || typeof y !== 'number' || !isFinite(y)) continue;
-      ctx.fillStyle = v === 1 ? G : R; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
-    }
-  });
-  try { p.main.attachPrimitive(p.prim); } catch (e) {}
-  p.onRange = function () { ovl75PaneRange(m, p); };
-  p.onCross = function (param) { ovl75Cross(m, key, param); };
-  ch.timeScale().subscribeVisibleLogicalRangeChange(p.onRange);
-  ch.subscribeCrosshairMove(p.onCross);
-  ['pointerenter', 'pointerdown', 'wheel', 'touchstart'].forEach(function (n) { el.addEventListener(n, function () { m.active = key; }, { passive: true, capture: true }); });
-  m.panes[key] = p;
-  return p;
-}
-function ovl75PaneDestroy(m, key) {
-  var p = m.panes[key]; if (!p) return;
-  delete m.panes[key]; if (m.active === key) m.active = null;
-  try { p.chart.remove(); } catch (e) {}
-  if (p.el && p.el.parentNode) p.el.parentNode.removeChild(p.el);
-}
-function ovl75Lowers(m) { return OVL74_DEFS.filter(function (d) { return d.lower && m.panes[d.key]; }).map(function (d) { return m.panes[d.key]; }); }
-function ovl75IsFs(m) { try { var f = window.RDepth52 && RDepth52.fs52l; if (!f || !f.isOpen || !f.isOpen()) return false; var s = f.state(); return !!(s && s.host === m.wrap); } catch (e) { return false; } }
-/* while lower panes exist, every size the page gives the price chart (Expand, full screen, resize) is replaced by the size of its own container,
-   which is the host minus the panes; the method is restored when the last pane goes */
-function ovl75Guard(m, on) {
-  if (on && !m.guard) {
-    m.guard = true;
-    m.chart.applyOptions = function (o) {
-      if (o && (o.height != null || o.width != null) && ovl74Live(m) && m.nPanes) { var q = {}; for (var k in o) q[k] = o[k]; q.width = m.container.clientWidth; q.height = m.container.clientHeight; o = q; }
-      return m.applyOrig.call(m.chart, o);
-    };
-  } else if (!on && m.guard) {
-    m.guard = false;
-    try { if (m.applyOwn) m.chart.applyOptions = m.applyOrig; else delete m.chart.applyOptions; } catch (e) {}
-  }
-}
-function ovl75Layout(m) {
-  var lowers = ovl75Lowers(m), N = lowers.length, wrap = m.wrap, fs = ovl75IsFs(m), H = fs ? OVL75_PANE_H_FS : OVL75_PANE_H;
-  var bands = document.getElementById('detail-chart-bands'), was = m.nPanes;
-  if (!N && !was) return;   /* never had a lower pane on this chart: touch nothing */
-  m.nPanes = N;
-  if (!N) { wrap.classList.add('ovl75-nt'); requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.remove('ovl75-nt'); }); }); }
-  ['ovl74-n1', 'ovl74-n2', 'ovl74-n3'].forEach(function (cl, i) { wrap.classList.toggle(cl, N === i + 1); });
-  var slot = (wrap.parentNode && /(^|\s)rd52l-slot(\s|$)/.test(String(wrap.parentNode.className))) ? wrap.parentNode : null;
-  if (!N) {
-    if (m.panesEl && m.panesEl.parentNode) m.panesEl.parentNode.removeChild(m.panesEl); m.panesEl = null;
-    m.container.style.height = ''; if (bands) bands.style.bottom = '';
-    if (wrap.style.minHeight) wrap.style.minHeight = ''; if (slot && slot.style.overflowY) slot.style.overflowY = '';
-    ovl75Guard(m, false);
-    try { if (m.tsHidden) { m.chart.applyOptions({ timeScale: { visible: true } }); m.tsHidden = false; } } catch (e) {}
-    try { if (m.minW) { m.chart.priceScale('right').applyOptions({ minimumWidth: 0 }); m.minW = false; } } catch (e) {}
-    try { m.chart.applyOptions({ width: m.container.clientWidth, height: m.container.clientHeight }); } catch (e) {}
-    return;
-  }
-  lowers.forEach(function (p) { if (p.el.parentNode === m.panesEl) m.panesEl.appendChild(p.el); });   /* DOM order = chip order */
-  m.panesEl.style.height = (N * H) + 'px';
-  m.container.style.height = 'calc(100% - ' + (N * H) + 'px)'; if (bands) bands.style.bottom = (N * H) + 'px';
-  if (fs) { wrap.style.minHeight = (OVL75_PRICE_MIN_FS + N * H + Math.max(0, wrap.offsetHeight - wrap.clientHeight)) + 'px'; if (slot) slot.style.overflowY = 'auto'; }
-  else if (wrap.style.minHeight) wrap.style.minHeight = '';
-  ovl75Guard(m, true);
-  try { if (!m.tsHidden) { m.chart.applyOptions({ timeScale: { visible: false } }); m.tsHidden = true; } } catch (e) {}
-  var W = Math.max(1, wrap.clientWidth);
-  lowers.forEach(function (p, j) {
-    p.el.style.height = H + 'px';
-    try { p.chart.applyOptions({ width: W, height: H, timeScale: { visible: j === N - 1 } }); } catch (e) {}
-  });
-  try { m.chart.applyOptions({ width: m.container.clientWidth, height: m.container.clientHeight }); } catch (e) {}
-  ovl75AxisSync(m); ovl75PushRange(m);
-  ovl75After(m);
-}
-/* one frame later (the library has painted): equal axis widths, then the same visible bars on every pane */
-function ovl75After(m) {
-  if (m.raf) return;
-  m.raf = requestAnimationFrame(function () { m.raf = 0; if (!ovl74Live(m)) return; ovl75AxisSync(m); ovl75PushRange(m); requestAnimationFrame(function () { if (ovl74Live(m)) { ovl75AxisSync(m); ovl75PushRange(m); } }); });
-}
-/* right-axis width: every chart gets the widest one as its minimum, so the plot areas (and the bars) line up */
-function ovl75AxisSync(m) {
-  if (!m.nPanes) return;
-  var all = [m.chart].concat(ovl75Lowers(m).map(function (p) { return p.chart; })), W = 0;
-  all.forEach(function (c) { try { W = Math.max(W, c.priceScale('right').width() || 0); } catch (e) {} });
-  if (!(W > 0)) return;
-  all.forEach(function (c, i) { try { if (c.priceScale('right').width() !== W) { c.priceScale('right').applyOptions({ minimumWidth: W }); if (i === 0) m.minW = true; } } catch (e) {} });
-}
-/* the price chart's visible bars -> every pane (logical range, shifted to the window's first candle) */
-function ovl75PushRange(m) {
-  if (!ovl74Live(m) || !m.nPanes) return;
-  var r = null; try { r = m.chart.timeScale().getVisibleLogicalRange(); } catch (e) {} if (!r) return;
-  /* the library applies a range it was given on its next frame; until the price chart shows the range a pane just led it to, that range is the truth */
-  if (m.lead) { if ((Math.abs(r.from - m.lead.from) < 1e-3 && Math.abs(r.to - m.lead.to) < 1e-3) || Date.now() - m.lead.t > 400) m.lead = null; else r = m.lead; }
-  var b = ovl75Base(m.chart, m.candles[0].time), want = { from: r.from - b, to: r.to - b };
-  ovl75Lowers(m).forEach(function (p) {
-    try {
-      var cur = p.chart.timeScale().getVisibleLogicalRange();
-      if (cur && Math.abs(cur.from - want.from) < 1e-3 && Math.abs(cur.to - want.to) < 1e-3) return;
-      m.syncing++; try { p.chart.timeScale().setVisibleLogicalRange(want); } finally { m.syncing--; }
-    } catch (e) {}
-  });
-}
-/* a pane's visible bars changed: if the pointer is working that pane, the price chart follows it (and passes it on); otherwise the pane is put back on the price chart's range */
-function ovl75PaneRange(m, p) {
-  if (!ovl74Live(m) || m.syncing || !m.panes[p.key]) return;
-  if (m.active !== p.key) { ovl75PushRange(m); return; }
-  try {
-    var r = p.chart.timeScale().getVisibleLogicalRange(); if (!r) return;
-    var b = ovl75Base(m.chart, m.candles[0].time), cur = m.chart.timeScale().getVisibleLogicalRange(), want = { from: r.from + b, to: r.to + b, t: Date.now() };
-    if (!m.lead && cur && Math.abs(cur.from - want.from) < 1e-3 && Math.abs(cur.to - want.to) < 1e-3) return;
-    m.lead = want;
-    m.syncing++; try { m.chart.timeScale().setVisibleLogicalRange({ from: want.from, to: want.to }); } finally { m.syncing--; }
-    ovl75PushRange(m);
-  } catch (e) {}
-}
-/* crosshair: a real pointer move on one chart places the vertical line on every other chart at the same bar; each chart's horizontal line and
-   axis label sit at that chart's own value on that bar. src = null for the price chart, else the pane key. Also drives the readout line. */
-function ovl75Cross(m, src, param) {
-  if (!ovl74Live(m) || m.xsync) return;
-  var id = src || 'price', real = !!(param && param.sourceEvent), i = (param && param.time != null && m.idx && m.idx[param.time] != null) ? m.idx[param.time] : null;
-  if (!real && !(param && param.time == null && !param.point && m.hover[id])) return;   /* a position this code set on the chart */
-  var others = [];
-  if (src) others.push({ chart: m.chart, series: m.cs, val: function (k) { return m.candles[k].close; } });
-  ovl75Lowers(m).forEach(function (p) { if (p.key !== src) others.push({ chart: p.chart, series: p.main, val: function (k) { return p.vals[k]; } }); });
-  m.xsync = true;
-  try {
-    if (real && i != null) {
-      m.hover[id] = true;
-      others.forEach(function (o) { try { var v = o.val(i); if (v == null) o.chart.clearCrosshairPosition(); else o.chart.setCrosshairPosition(v, m.candles[i].time, o.series); } catch (e) {} });
-    } else {
-      if (!real) m.hover[id] = false;
-      others.forEach(function (o) { try { o.chart.clearCrosshairPosition(); } catch (e) {} });
-    }
-  } finally { m.xsync = false; }
-  ovl74Readout(m, i != null ? i : m.candles.length - 1);
-}
-/* after any change: markers, pane layout, labels, readout, screener badge, crosshair subscription */
-function ovl74Sync(m) {
-  if (!ovl74Live(m)) return;
-  var fs = ovl75IsFs(m); m.fs = fs;
-  try { ovl74Marks(m); } catch (e) {}
-  try { ovl75PaneMarks(m); } catch (e) {}
-  try { ovl75Layout(m); } catch (e) {}
-  var anyPart = false; for (var k in m.parts) { anyPart = true; break; }
-  var anyOn = anyPart || !!m.state.scr;
-  /* the price primitive (ATR fill, block boxes, bells) exists only while a chip draws on the chart */
-  if (anyPart && !m.prim) { m.prim = ovl75Prim(function (ctx, size) { ovl75PriceBottom(m, ctx, size); }, function (ctx, size) { ovl75PriceTop(m, ctx, size); }); try { m.cs.attachPrimitive(m.prim); } catch (e) { m.prim = null; } }
-  else if (!anyPart && m.prim) { try { m.cs.detachPrimitive(m.prim); } catch (e) {} m.prim = null; }
-  if (m.prim) m.prim.update();
-  ovl75Lowers(m).forEach(function (p) { if (p.prim) p.prim.update(); });
-  if (anyOn && !m.sub) {
-    m.idx = {}; m.candles.forEach(function (x, i) { m.idx[x.time] = i; });
-    m.sub = function (param) { ovl75Cross(m, null, param); };
-    m.chart.subscribeCrosshairMove(m.sub);
-    m.onRange = function () { if (!ovl74Live(m) || m.syncing) return; ovl75PushRange(m); ovl75After(m); };
-    m.chart.timeScale().subscribeVisibleLogicalRangeChange(m.onRange);
-    ['pointerenter', 'pointerdown', 'wheel', 'touchstart'].forEach(function (n) { m.container.addEventListener(n, m.onActive = m.onActive || function () { m.active = null; m.lead = null; }, { passive: true, capture: true }); });
-    if (window.ResizeObserver) { m.ro = new ResizeObserver(function () { if (!ovl74Live(m)) { try { m.ro.disconnect(); } catch (e) {} return; } requestAnimationFrame(function () { if (ovl74Live(m)) ovl75Relayout(m); }); }); m.ro.observe(m.wrap); }
-  } else if (!anyOn && m.sub) {
-    try { m.chart.unsubscribeCrosshairMove(m.sub); } catch (e) {} m.sub = null;
-    try { m.chart.timeScale().unsubscribeVisibleLogicalRangeChange(m.onRange); } catch (e) {} m.onRange = null;
-    if (m.ro) { try { m.ro.disconnect(); } catch (e) {} m.ro = null; }
-  }
-  ovl74Readout(m, m.candles.length - 1);
-  ovl74ScreenerBadge(m);
-}
-/* the host changed size (Expand, full screen in / out, panel drag): pane heights 170 / 200, widths, mark sizes */
-function ovl75Relayout(m) {
-  var fs = ovl75IsFs(m), ch = fs !== m.fs; m.fs = fs;
-  if (ch) { try { ovl74Marks(m); } catch (e) {} try { ovl75PaneMarks(m); } catch (e) {} if (m.prim) m.prim.update(); }
-  try { ovl75Layout(m); } catch (e) {}
-}
-/* every element and style this block put outside the chart container is taken back: before each chart build, and on the paths that show no chart */
-function ovl75Teardown() {
-  var m = ovl74Mount;
-  if (m) {
-    m.dead = true;
-    for (var k in m.panes) { try { m.panes[k].chart.remove(); } catch (e) {} }
-    m.panes = {}; m.nPanes = 0;
-    if (m.ro) { try { m.ro.disconnect(); } catch (e) {} m.ro = null; }
-    if (m.onActive) { ['pointerenter', 'pointerdown', 'wheel', 'touchstart'].forEach(function (n) { try { m.container.removeEventListener(n, m.onActive, { capture: true }); } catch (e) {} }); }
-  }
-  var pe = document.getElementById('ovl75-panes'); if (pe && pe.parentNode) pe.parentNode.removeChild(pe);
-  var c = document.getElementById('detail-chart'); if (c && c.style.height) c.style.height = '';
-  var b = document.getElementById('detail-chart-bands'); if (b && b.style.bottom) b.style.bottom = '';
-  var w = document.getElementById('chart-wrap');
-  if (w) { w.classList.remove('ovl74-n1', 'ovl74-n2', 'ovl74-n3', 'ovl75-nt'); if (w.style.minHeight) w.style.minHeight = ''; }
-  try { ovl75FitDetach(); } catch (e) {}
-}
-function ovl74Readout(m, i) {
-  var el = document.getElementById('ovl74-read'); if (!el || !m.daily) return;
-  var on = function (k) { return !!m.parts[k]; };
-  if (!OVL74_DEFS.some(function (d) { return on(d.key) || (d.key === 'scr' && m.state.scr); })) { if (el.innerHTML !== '') el.innerHTML = ''; return; }
-  var D = ovl74Data(m), c = m.candles[i], out = [], pp = m.pp;
-  var f = function (v, d) { return v == null ? '–' : v.toFixed(d == null ? pp : d); };
-  var at = function (list) { return list.filter(function (e) { return e.i === i; }); };
-  var sp = function (cls, txt, tip) { return '<span' + (cls ? ' class="' + cls + '"' : '') + ' title="' + tip + ' ' + OVL74_NOTE.replace(/"/g, '&quot;') + '">' + txt + '</span>'; };
-  var dstr = ''; try { dstr = new Date(c.time * 1000).toISOString().slice(0, 10); } catch (e) {}
-  out.push(sp('m', dstr + (c && c.live === true ? ' (live bar)' : ''), 'The bar these values belong to.' + (m.wk75 ? ' Weekly bar: the date is the Monday the week starts on (UTC).' : '') + (c && c.live === true ? ' This bar is still forming (Live: on).' : '')));   /* item 75-C */
-  var wi = D.window || {}; if (typeof wi.prefix === 'number' && wi.prefix < OVL75_WARM) out.push(sp('m', 'history starts ' + wi.prefix + ' bars before this chart', 'The daily history these indicators are computed on begins ' + wi.prefix + ' bars before the first bar shown. Every mark that computes is drawn.'));
-  if (on('trend')) {
-    var cl75 = D.trend.count ? D.trend.count[i] : 0, cs75 = D.trend.countState ? D.trend.countState[i] : 0, cn75 = cl75 > 0 ? ' count ' + cl75 : (cs75 > 0 ? ' count ' + cs75 + ' (paused)' : '');   /* item 75-B */
-    var dir = D.trend.dir[i], bl = at(D.trend.bells).map(function (e) { return e.type === 'bell' ? ' 🔔' : ' 🛎'; }).join(''), tn = at(D.trend.turns).map(function (e) { return e.type === 'turnUp' ? ' turned up' : ' turned down'; }).join('');
-    out.push(sp(dir === 1 ? 'g' : dir === -1 ? 'r' : '', 'Trend ' + f(D.trend.line[i]) + (dir === 1 ? ' rising' : dir === -1 ? ' falling' : '') + tn + bl + cn75, 'Trend Line line value, its direction, any bell on this bar, and the count: the number on this bar, or the number the count is paused at (bars with MACD above its signal that close above the close 4 bars earlier are numbered 1 to 9, then 1 again).'));
-  }
-  if (on('atr')) { var ae = at(D.atr.events).map(function (e) { return e.type === 'entry' ? ' Entry' : ' Exit'; }).join(''), as = m.parts.atr.st ? m.parts.atr.st[i] : null; out.push(sp(as === 1 ? 'g' : as === -1 ? 'r' : '', 'ATR slow ' + f(D.atr.slow[i]) + ' / fast ' + f(D.atr.fast[i]) + (as === 1 ? ' long' : as === -1 ? ' short' : '') + ae, 'ATR Trails slow and fast trailing-stop values; long while the fast trail is above the slow one, short while below; Entry / Exit when the fast trail crosses the slow one on this bar.')); }
-  if (on('eri')) {
-    var ar = at(D.eri.arrows).map(function (e) { return (e.type === 'up' ? ' ⇧' : ' ⇩') + (e.ideal ? ' ideal' : ''); }).join(''), bk = at(D.eri.blocks).map(function (b) { return ' ' + (b.type === 'bull' ? 'bullish' : 'bearish') + ' gap zone ' + f(b.bottom) + '–' + f(b.top) + (b.live ? '' : ' (since removed)'); }).join('');
-    var liveN = D.eri.liveCount || 0, drawn = (D.eri.boxes || []).length;
-    out.push(sp('', 'Reversal K ' + f(D.eri.k[i], 1) + ' · Keltner ' + f(D.eri.lower[i]) + '–' + f(D.eri.upper[i]) + ar + bk + ' · gap zones live ' + liveN + (drawn !== liveN ? ' (' + drawn + ' on this chart)' : '') + ' (approx.)', 'Reversal Arrows: the 5-bar stochastic K, the Keltner channel, any arrow or gap zone completed on this bar, and how many gap zones are still live as of the last bar (a bullish zone is removed once a later low is under its bottom; a bearish one once a later high is above its bottom). Only live zones are drawn, each as a box from the bar before it formed to 5 bars after. Approximate: the cached history may not reach the coin\'s first bar, and the size test uses a whole-history mean.'));
-  }
-  if (on('sig')) { var se = at(D.signalLine.events).map(function (e) { return e.type === 'crossUp' ? ' cross up' : ' cross down'; }).join(''); out.push(sp('', 'MACD ' + f(D.signalLine.macd[i]) + ' / signal ' + f(D.signalLine.signal[i]) + se, 'MACD Cross: MACD and its 9-bar simple-average signal.')); }
-  if (on('tsi')) { var ts = D.tsi.state[i], te = at(D.tsi.events).map(function (e) { return e.type === 'oversold' ? ' oversold alert' : ' overbought alert'; }).join(''); out.push(sp(ts === 1 ? 'g' : ts === -1 ? 'r' : '', 'Wave ' + f(D.tsi.line[i], 2) + ' / ' + f(D.tsi.signal[i], 2) + (ts === 1 ? ' Green' : ts === -1 ? ' Red' : ts === 0 ? ' neutral' : '') + te, 'Stochastic Wave line / signal and the bar state.')); }
-  if (on('rsi')) out.push(sp('', 'RSI ' + f(D.rsi.line[i], 2) + ' / avg ' + f(D.rsi.avg[i], 2), 'Smoothed RSI: smoothed RSI 14 and its 14-bar average.'));
-  if (m.state.scr) { var sd = D.screener.dir[i]; out.push(sp(sd === 1 ? 'g' : sd === -1 ? 'r' : '', (m.wk75 ? 'Weekly Arrow ' : 'Daily Arrow ') + (sd === 1 ? '⇧' : sd === -1 ? '⇩' : '–') + ' K ' + f(D.screener.k[i], 1) + ' / D ' + f(D.screener.d[i], 1), 'Daily Arrow daily arrow: StochRSI K against D on this bar.')); }
-  var html = out.join(''); if (el.innerHTML !== html) el.innerHTML = html;
-}
-/* ---- item 75i: "Fit: plan | Fit: candles" ------------------------------------------------------------------------------------
-   Fit: plan (default) = the page's own vertical scaling; while it is selected this code changes no option on the chart.
-   Fit: candles = the price scale fits the high / low of the candles in view plus 8 % top and bottom; no other series on the price scale
-   (rails, target, stop, invalidation, projections, depth zoom, momentum overlays) takes part in the scale; plan levels outside the visible
-   range are listed in an edge tag. ovl75Track (called by buildChart right after createChart) only records the series the page adds. */
-var OVL75_T = (typeof WeakMap === 'function') ? new WeakMap() : null;
-var OVL75_FIT_MODE = null, ovl75FitM = null;
-function ovl75Track(chart) {
-  if (!OVL75_T || !chart || OVL75_T.get(chart)) return;
-  var T = { list: [], cs: null, applied: false, candles: false, margins: null };
-  OVL75_T.set(chart, T);
-  ['addLineSeries', 'addAreaSeries', 'addBaselineSeries', 'addHistogramSeries', 'addBarSeries', 'addCandlestickSeries'].forEach(function (fn) {
-    var orig = chart[fn]; if (typeof orig !== 'function') return;
-    chart[fn] = function (o) {
-      var s = orig.apply(chart, arguments);
-      try { var rec = { s: s, right: !o || o.priceScaleId == null || o.priceScaleId === 'right', wrapped: false, prov: null }; T.list.push(rec); if (fn === 'addCandlestickSeries' && !T.cs) T.cs = rec; if (T.applied) ovl75FitWrap(T, rec); } catch (e) {}
-      return s;
-    };
-  });
-  var rm = chart.removeSeries;
-  chart.removeSeries = function (s) { try { T.list = T.list.filter(function (x) { return x.s !== s; }); } catch (e) {} return rm.apply(chart, arguments); };
-}
-function ovl75FitWrap(T, rec) {
-  if (rec.wrapped || !rec.right) return;
-  var prev = null; try { prev = rec.s.options().autoscaleInfoProvider || null; } catch (e) {}
-  if (rec === T.cs) rec.prov = function (orig) {
-    var a = prev ? prev(orig) : orig(); if (!T.candles || !a || !a.priceRange) return a;
-    var lo = a.priceRange.minValue, hi = a.priceRange.maxValue, pad = (hi - lo) * 0.08; if (!(pad > 0)) pad = Math.abs(hi) * 0.01 || 1e-9;
-    return { priceRange: { minValue: lo - pad, maxValue: hi + pad } };
-  };
-  else rec.prov = function (orig) { if (T.candles) return null; return prev ? prev(orig) : orig(); };
-  rec.s.applyOptions({ autoscaleInfoProvider: rec.prov }); rec.wrapped = true;
-}
-function ovl75FitMode() {
-  if (OVL75_FIT_MODE === null) { OVL75_FIT_MODE = 'plan'; try { if (sessionStorage.getItem(OVL75_FIT_KEY) === 'candles') OVL75_FIT_MODE = 'candles'; } catch (e) {} }
-  return OVL75_FIT_MODE;
-}
-function ovl75FitBtn() {
-  ['chart-fit-btn', 'chart-fit-btn-fs'].forEach(function (id) { ovl75FitBtn1(document.getElementById(id)); });
-}
-/* the header (and its Fit button) is covered while the chart is full screen, so the overlay gets its own copy of the button next to "Exit full screen"; it goes with the overlay */
-function ovl75FsFit() {
-  var f = window.RDepth52 && RDepth52.fs52l, s = f && f.isOpen && f.isOpen() ? f.state() : null;
-  if (!s || !s.overlay || s.host !== document.getElementById('chart-wrap') || document.getElementById('chart-fit-btn-fs')) return;
-  var b = document.createElement('button'); b.type = 'button'; b.id = 'chart-fit-btn-fs'; b.className = 'rd52l-exit'; b.style.right = '212px'; b.style.borderColor = 'var(--border,#2a2d45)';
-  b.addEventListener('click', function () { try { ovl75FitToggle(); } catch (e) {} });
-  s.overlay.appendChild(b); ovl75FitBtn1(b);
-}
-function ovl75FitBtn1(b) {
-  if (!b) return;
-  var c = ovl75FitMode() === 'candles', t = c ? 'Fit: candles' : 'Fit: plan';
-  if (b.textContent !== t) b.textContent = t;
-  b.setAttribute('aria-pressed', c ? 'true' : 'false');
-  b.title = c ? 'Fit: candles - the price scale fits the candles in view (plus 8% above and below); plan levels outside the view are listed at the chart edge. Click for Fit: plan.' : 'Fit: plan - the price scale also makes room for the rails, target, stop and invalidation. Click for Fit: candles (scale to the candles in view only).';
-}
-function ovl75FitAttach(chart, cs, r, container) {
-  ovl75FitM = null; ovl75FitBtn();
-  if (!chart || !cs || !container || !container.parentNode) return;
-  ovl75FitM = { chart: chart, cs: cs, r: r, container: container, wrap: container.parentNode, T: OVL75_T ? OVL75_T.get(chart) : null, raf: 0, sub: null, ro: null, ev: null };
-  if (ovl75FitMode() === 'candles') ovl75FitApply(false);
-}
-function ovl75FitDetach() {
-  var F = ovl75FitM; ovl75FitM = null;
-  if (F) { if (F.ro) { try { F.ro.disconnect(); } catch (e) {} } if (F.ev) ['wheel', 'mouseup', 'touchend', 'dblclick'].forEach(function (n) { try { F.container.removeEventListener(n, F.ev); } catch (e) {} }); }
-  ['ovl75-edge-up', 'ovl75-edge-dn'].forEach(function (id) { var e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e); });
-}
-function ovl75FitToggle() {
-  OVL75_FIT_MODE = ovl75FitMode() === 'candles' ? 'plan' : 'candles';
-  try { sessionStorage.setItem(OVL75_FIT_KEY, OVL75_FIT_MODE); } catch (e) {}
-  ovl75FitBtn(); ovl75FitApply(true);
-}
-function ovl75FitApply(user) {
-  var F = ovl75FitM; if (!F || F.chart !== detailChart || !F.T || !F.T.cs) return;
-  var T = F.T, cand = ovl75FitMode() === 'candles', ps = F.chart.priceScale('right');
-  if (cand && !T.applied) {
-    T.applied = true; var o = ps.options().scaleMargins; T.margins = { top: o.top, bottom: o.bottom };
-    T.list.forEach(function (rec) { try { ovl75FitWrap(T, rec); } catch (e) {} });
-  }
-  if (!T.applied) return;   /* Fit: plan on a chart that never left it: nothing was touched */
-  T.candles = cand;
-  var po = { scaleMargins: cand ? { top: OVL75_FIT_MARGIN[0], bottom: OVL75_FIT_MARGIN[1] } : T.margins }; if (user) po.autoScale = true;
-  try { ps.applyOptions(po); } catch (e) {}
-  try { T.cs.s.applyOptions({ autoscaleInfoProvider: T.cs.prov }); } catch (e) {}   /* makes the library recompute the price range now */
-  if (cand && !F.sub) {
-    F.sub = function () { ovl75EdgeSched(); };
-    try { F.chart.timeScale().subscribeVisibleLogicalRangeChange(F.sub); } catch (e) {}
-    F.ev = function () { ovl75EdgeSched(); }; ['wheel', 'mouseup', 'touchend', 'dblclick'].forEach(function (n) { F.container.addEventListener(n, F.ev, { passive: true }); });
-    if (window.ResizeObserver) { F.ro = new ResizeObserver(function () { ovl75EdgeSched(); }); F.ro.observe(F.container); }
-  }
-  ovl75EdgeSched();
-}
-function ovl75EdgeSched() {
-  var F = ovl75FitM; if (!F || F.raf) return;
-  F.raf = requestAnimationFrame(function () { requestAnimationFrame(function () { F.raf = 0; try { ovl75Edge(F); } catch (e) {} }); });
-}
-/* plan levels (the figures the pane already prints) for the edge tags */
-function ovl75PlanLevels(r) {
-  if (C75.view && C75.view.r === r && C75.view.plain) return [];   /* item 75-C: no plan levels on a no-fit or weekly chart */
-  var L = [], num = function (v) { return typeof v === 'number' && isFinite(v); }, rr = (RESEARCH_MODE_UI && r) ? r.researchRow : null, ee = rr && rr.entryEconomics;
-  if (ee && num(ee.target)) L.push(['T', ee.target]);
-  if (ee && num(ee.stop)) L.push(['S', ee.stop]);
-  if (ee && Array.isArray(ee.entryZone) && num(ee.entryZone[0]) && num(ee.entryZone[1])) { L.push(['Entry hi', ee.entryZone[1]]); L.push(['Entry lo', ee.entryZone[0]]); }
-  if (rr) { if (num(rr.resistNow)) L.push(['R res', rr.resistNow]); if (num(rr.supportNow)) L.push(['R sup', rr.supportNow]); if (num(rr.invalidation)) L.push(['R inv', rr.invalidation]); }
-  if (r) { if (num(r.resistNow)) L.push(['Res', r.resistNow]); if (num(r.supportNow)) L.push(['Sup', r.supportNow]); if (num(r.invalidation)) L.push(['Inv', r.invalidation]); }
-  var seen = {}; return L.filter(function (x) { var k = String(x[1]); if (seen[k]) return false; seen[k] = true; return true; });   /* a level printed under two names (research and main rail on the same figure) is listed once */
-}
-function ovl75Edge(F) {
-  if (F !== ovl75FitM || F.chart !== detailChart) return;
-  var up = document.getElementById('ovl75-edge-up'), dn = document.getElementById('ovl75-edge-dn');
-  var kill = function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); };
-  if (!F.T || !F.T.candles) { kill(up); kill(dn); return; }
-  var H = F.container.clientHeight, tsH = 0; try { tsH = F.chart.timeScale().height() || 0; } catch (e) {}
-  var ph = Math.max(0, H - tsH), hi = F.cs.coordinateToPrice(0), lo = F.cs.coordinateToPrice(ph);
-  if (!(typeof hi === 'number' && typeof lo === 'number' && isFinite(hi) && isFinite(lo) && ph > 40)) { kill(up); kill(dn); return; }
-  var d = pricePrecision(F.r && F.r.price), L = ovl75PlanLevels(F.r), a = L.filter(function (x) { return x[1] > hi; }).sort(function (x, y) { return x[1] - y[1]; }), b = L.filter(function (x) { return x[1] < lo; }).sort(function (x, y) { return y[1] - x[1]; });
-  var txt = function (arrow, list) { return arrow + ' ' + list.map(function (x) { return x[0] + ' ' + fmt(x[1], d); }).join(' · '); };
-  var put = function (el, id, list, arrow, top) {
-    if (!list.length) { kill(el); return; }
-    if (!el) { el = document.createElement('div'); el.id = id; el.className = 'ovl75-edge'; el.title = 'Plan levels outside the price range on screen (Fit: candles scales to the candles only).'; }
-    if (el.parentNode !== F.wrap) F.wrap.appendChild(el);
-    var t = txt(arrow, list); if (el.textContent !== t) el.textContent = t;
-    el.style.top = top + 'px';
-  };
-  put(up, 'ovl75-edge-up', a, '↑', 62);   /* under the chart's own legend lines */ put(dn, 'ovl75-edge-dn', b, '↓', Math.max(0, ph - 26));
-}
-/* Screener arrow: a small "D" badge under the price in the pane header; present only while the Screener chip is on */
-function ovl74ScreenerBadge(m) {
-  var el = document.getElementById('ovl74-scr'), price = document.getElementById('dp-price');
-  var want = !!(m && m.daily && m.state.scr && window.RadarIndicators && price && price.parentNode);
-  var last = want ? ovl74Data(m).screener.last : null;
-  if (!want || !last) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
-  if (!el) { el = document.createElement('span'); el.id = 'ovl74-scr'; }
-  if (el.parentNode !== price.parentNode || el.previousSibling !== price) price.parentNode.insertBefore(el, price.nextSibling);
-  el.className = 'ovl74-scr ' + (last.dir === 1 ? 'up' : 'dn');
-  el.textContent = (m.wk75 ? 'W ' : 'D ') + (last.dir === 1 ? '⇧' : '⇩');   /* item 75-C: W in the weekly view */
-  var ds = ''; try { ds = new Date(last.time * 1000).toISOString().slice(0, 10); } catch (e) {}
-  el.title = (m.wk75 ? 'Daily Arrow arrow computed on the weekly bars (weekly view): ' : 'Daily Arrow arrow, daily: ') + (last.dir === 1 ? 'up (StochRSI K above D)' : 'down (StochRSI K at or below D)') + ' on the last candle' + (ds ? ' (' + ds + ')' : '') + '. Weekly / 4h / 1h arrows are not shown. ' + OVL74_NOTE;
-}
-/* ===== end item 74 / 75-A ===== */
-
-/* ===== item 75-C: charts for rows without a channel fit (75l), live bar (75j), weekly view (75k) - display only ==================
-   Nothing here feeds a verdict, gate, score, plan, table cell, capture file or any storage other than two sessionStorage view keys.
-   - Default state (D, Live off): c75Plan() returns null for a row that has a research fit, and openDetail runs buildChart(r) exactly as before.
-   - 75l: a row with no research fit gets a plain chart (candles + volume + the legend line) from its daily cache file; no rails, no plan
-     levels, no fit figures. Those candles live in C75.plain only - never on the row - and have no stored hash, so no hash check.
-   - 75j: with Live on, the exchange's daily bars later than the last stored bar are appended IN MEMORY to the series the chart and the
-     momentum overlays read (RadarIndicators.mergeLive). The row, r.candles, r.candlesFull and the candle cache are never changed.
-   - 75k: W draws RadarIndicators.toWeekly(full daily series) (last 150 weeks) with the overlays computed on the weekly bars; no rails or plan
-     levels in W (the channel is a daily fit).
-   C75.view describes the chart on screen when it is not main's own daily chart: { r, fit, tf, plain, candles, full, stored, liveT, liveAt }. */
-var C75_TF_KEY = 'radar.tf75', C75_LIVE_KEY = 'radar.live75', C75_WIN = 150, C75_MIN = 30;
-var C75 = { tf: null, live: null, view: null, row: null, sig: null, plain: {}, liveC: {} };
-function c75Tf() { if (C75.tf === null) { C75.tf = 'D'; try { if (sessionStorage.getItem(C75_TF_KEY) === 'W') C75.tf = 'W'; } catch (e) {} } return C75.tf; }
-function c75LiveOn() { if (C75.live === null) { C75.live = false; try { if (sessionStorage.getItem(C75_LIVE_KEY) === 'on') C75.live = true; } catch (e) {} } return C75.live; }
-function c75Key(r) { return r ? String(r.cgId || r.symbol || '') : ''; }
-function c75Num(v) { return typeof v === 'number' && isFinite(v); }
-function c75NoFitRow(r) { return !!(r && r.boardRow && r.noResearchFit); }
-/* the stored daily bars behind a row's chart: fit rows = the verified window (r.candles) + the full cached series; no-fit rows = C75.plain */
-function c75Src(r) {
-  if (!r) return null;
-  if (c75NoFitRow(r)) { var e = C75.plain[c75Key(r)]; return e && e.candles ? { fit: false, win: e.candles, full: e.full, pair: e.pair } : null; }
-  if (!r.candles || !r.candles.length) return null;
-  var f = null, ce = null;
-  try { ce = (r.cgId && typeof CANDLE_CACHE !== 'undefined') ? CANDLE_CACHE[r.cgId] : null; f = r.candlesFull || (ce && ce.full) || null; } catch (e2) {}
-  return { fit: true, win: r.candles, full: (Array.isArray(f) && f.length) ? f : r.candles, pair: (ce && ce.pair75) || null };
-}
-/* what to draw for this row now; null = main's own chart (buildChart on the row, nothing added) */
-function c75Plan(r) {
-  var src = c75Src(r); if (!src || !window.RadarIndicators || typeof RadarIndicators.toWeekly !== 'function') return null;
-  if (!ovl74IsDaily(src.win)) return src.fit ? null : { r: r, fit: false, tf: 'D', plain: true, stored: src.win, candles: src.win, full: src.full, liveT: null, liveAt: null };   /* not daily-spaced: a fit row keeps main's chart; a no-fit row still gets its candles (no weekly, no live) */
-  var tf = c75Tf(), st = c75LiveOn() ? C75.liveC[c75Key(r)] : null, res = st && st.res ? st.res : null;
-  var mg = res ? RadarIndicators.mergeLive(src.full, res.rows) : null, extra = (mg && mg.added.length) ? mg.added : null;
-  if (src.fit && tf === 'D' && !extra) return null;
-  var view = { r: r, fit: src.fit, tf: tf, plain: !src.fit || tf === 'W', stored: src.win, candles: null, full: null, liveT: null, liveAt: res ? res.at : null };
-  var dFull = extra ? src.full.concat(extra) : src.full, dWin = extra ? src.win.concat(extra) : src.win;
-  if (tf === 'W') { view.full = RadarIndicators.toWeekly(dFull); view.candles = view.full.slice(-C75_WIN); }
-  else { view.full = dFull; view.candles = dWin; }
-  if (view.candles.length < 2) return src.fit ? null : view;
-  var last = view.candles[view.candles.length - 1]; if (last && last.live === true) view.liveT = last.time;
-  return view;
-}
-function c75Sig(r, v) { if (!v) return c75Key(r) + '|main'; var l = v.candles[v.candles.length - 1] || {}; return [c75Key(r), v.tf, v.plain ? 1 : 0, v.candles.length, l.time, l.open, l.high, l.low, l.close, v.liveT].join('|'); }
-/* draw the open row's chart; the caller has checked the row has stored candles (c75Src) */
-function c75Render(r) {
-  var view = null; try { view = c75Plan(r); } catch (e) { view = null; }
-  C75.row = r; C75.view = view; C75.sig = c75Sig(r, view);
-  if (view && view.plain) c75BuildPlain(r, view);
-  else if (!c75NoFitRow(r)) { buildChart(r); p3PlaceLegend(); }
-  try { c75Chrome(view); } catch (e2) {}
-}
-function c75PanelOn(r) {
-  try { var p = document.getElementById('detail-panel'); if (!r || C75.row !== r || !p || p.style.display === 'none') return false; return selectedKey === null || selectedKey === rowKey(r); } catch (e) { return false; }
-}
-function c75FsOn() { try { var f = window.RDepth52 && RDepth52.fs52l, s = f && f.isOpen && f.isOpen() ? f.state() : null; return !!(s && s.host === document.getElementById('chart-wrap')); } catch (e) { return false; } }
-/* a control changed (D | W, Live) or live bars arrived: redraw only when what would be drawn differs; full screen is kept */
-function c75Rerender() {
-  var r = C75.row; if (!c75PanelOn(r) || !c75Src(r)) return;
-  var v = null; try { v = c75Plan(r); } catch (e) { v = null; }
-  if (c75Sig(r, v) === C75.sig) return;
-  var fs = c75FsOn();
-  c75Render(r);
-  if (fs && !c75FsOn() && detailChart && window.RDepth52 && RDepth52.fs52l) { try { RDepth52.fs52l.enter({ host: document.getElementById('chart-wrap'), chart: detailChart }); ovl75FsFit(); } catch (e2) {} }
-}
-/* a row is shown without a chart (fetch failed / cached data / no-fit placeholder): no view, no tags */
-function c75Reset(r) { C75.row = r || null; C75.view = null; C75.sig = null; try { c75Chrome(null); } catch (e) {} }
-function c75Bar(b) {
-  var o = { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close };
-  if (b.live === true) { var up = b.close >= b.open; o.color = up ? 'rgba(0,200,150,0.18)' : 'rgba(232,117,74,0.18)'; o.borderColor = up ? '#00c896' : '#e8754a'; o.wickColor = up ? 'rgba(0,200,150,0.6)' : 'rgba(232,117,74,0.6)'; }
-  return o;
-}
-function c75Vol(b) { var a = b.live === true ? '0.15' : '0.35'; return { time: b.time, value: c75Num(b.volume) ? b.volume : 0, color: (b.close >= b.open) ? 'rgba(0,200,150,' + a + ')' : 'rgba(232,117,74,' + a + ')' }; }
-/* the "live" tag under the forming bar (above it the rail tags and overlay marks crowd the last bar): one marker on a hidden carrier series that takes no part in the price scale */
-function c75LiveTag(chart, view) {
-  var c = view.candles, b = c.length ? c[c.length - 1] : null; if (!b || b.live !== true) return;
-  var s = chart.addLineSeries({ color: 'rgba(0,0,0,0)', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } });
-  s.setData([{ time: b.time, value: b.low }]);
-  s.setMarkers([{ time: b.time, position: 'belowBar', color: '#f5a623', shape: 'arrowUp', text: 'live', size: 1 }]);
-}
-function c75Hm(ms) { try { return new Date(ms).toISOString().slice(11, 16); } catch (e) { return '--:--'; } }
-/* the legend line for a view chart. Plain charts: the whole line (no rail figure, no swatches). Fit chart with live bars: only the appended
-   bars (and the resting state, which is the newest bar) are written here; a stored bar keeps the page's own line. */
-function c75Legend(chart, cs, r, view, wrapEl) {
-  if (!wrapEl) return;
-  var el = document.getElementById('dp-ohlc');
-  if (!RESEARCH_MODE_UI) { if (view.plain && el && el.parentNode) el.parentNode.removeChild(el); return; }
-  if (!el) { el = document.createElement('div'); el.id = 'dp-ohlc'; el.className = 'chart-ohlc'; wrapEl.appendChild(el); }
-  else if (el.parentNode !== wrapEl) wrapEl.appendChild(el);
-  var c = view.candles, n = c.length, n0 = view.plain ? 0 : view.stored.length, idxOf = {}; c.forEach(function (x, i) { idxOf[x.time] = i; });
-  var shim = { candles: c, price: r.price, symbol: r.symbol }, tfLabel = view.tf === 'W' ? '1W' : '1D';
-  var venue = r.dailySource === 'kraken' ? 'Kraken' : (r.dailySource === 'coinbase' ? 'Coinbase' : (r.tvExchange ? String(r.tvExchange).charAt(0) + String(r.tvExchange).slice(1).toLowerCase() : ''));
-  var lg = wrapEl.querySelector('.chart-legend'), sw = (!view.plain && lg) ? '<div class="co-sw">' + lg.innerHTML + '</div>' : '';
-  var liveTxt = ' <span class="c75-live" style="color:#f5a623" title="This bar is still forming: fetched from Kraken at this time (Live: on). Display only.">· live ' + c75Hm(view.liveAt) + ' UTC</span> &nbsp; ';   /* right after the venue, so a narrow pane does not clip it */
-  var show = function (i, d) { var h = ohlcLegendHTML(shim, i, d, null, tfLabel, venue); if (c[i].live === true) h = h.replace(' &nbsp; ', liveTxt); el.innerHTML = h + sw; };
-  if (view.plain || n > n0) show(n - 1, null);
-  chart.subscribeCrosshairMove(function (param) {
-    var i = n - 1, d = null;
-    try { if (param && param.time != null) { d = (param.seriesData && param.seriesData.get) ? (param.seriesData.get(cs) || null) : null; var k = idxOf[d && d.time != null ? d.time : param.time]; if (k != null) i = k; else d = null; } } catch (e) { i = n - 1; d = null; }
-    if (!view.plain && i < n0) return;
-    show(i, d);
-  });
-}
-/* called by buildChart just before the overlays attach: on a fit row's daily chart with live bars, append them to the candle and volume series */
-function c75Hook(chart, cs, r, vol, container) {
-  var v = C75.view; if (!v || v.r !== r || v.plain || !v.stored) return;
-  var extra = v.candles.slice(v.stored.length); if (!extra.length) return;
-  extra.forEach(function (b) { cs.update(c75Bar(b)); if (vol && c75Num(b.volume)) vol.update(c75Vol(b)); });
-  c75LiveTag(chart, v);
-  c75Legend(chart, cs, r, v, container ? container.parentNode : null);
-  chart.timeScale().fitContent();
-}
-/* the plain chart: the same chart options, candle colours and volume pane as buildChart, with no rail, level, tag or plan series */
-function c75BuildPlain(r, view) {
-  var container = document.getElementById('detail-chart'), wrap = container.parentNode;
-  try { if (window.RDepth52 && RDepth52.fs52l) RDepth52.fs52l.closeFor(wrap); } catch (e) {}
-  /* no depth layer on a plain chart (no-fit row or weekly view): the mount of the daily chart - this coin's or the previously opened one's -
-     belongs to a chart that no longer exists. Switching back to D runs buildChart, which mounts it again. */
-  try { pane52nHome(); } catch (e2) {}
-  try { if (window.RDepth52 && RDepth52.mounts) RDepth52.mounts().filter(function (m) { return m && m.key === 'radar'; }).forEach(function (m) { try { m.destroy(); } catch (e3) {} }); } catch (e4) {}
-  container.innerHTML = '';
-  var bandsEl = document.getElementById('detail-chart-bands'); if (bandsEl) bandsEl.innerHTML = '';
-  detailResearchRow = null;
-  if (detailChart) { detailChart.remove(); detailChart = null; }
-  var chart = LightweightCharts.createChart(container, {
-    width: container.clientWidth, height: container.clientHeight,
-    layout: { background: { color: '#0b0c14' }, textColor: '#6b7280' },
-    grid: { vertLines: { color: '#1e2035' }, horzLines: { color: '#1e2035' } },
-    crosshair: RESEARCH_MODE_UI ? { mode: LightweightCharts.CrosshairMode.Normal, horzLine: { labelVisible: true } } : { mode: LightweightCharts.CrosshairMode.Normal },
-    rightPriceScale: { borderColor: '#1e2035' },
-    timeScale: { borderColor: '#1e2035', timeVisible: true, rightOffset: RESEARCH_MODE_UI ? 16 : 3 }
-  });
-  detailChart = chart;
-  try { ovl75Track(chart); } catch (e5) {}
-  var pp1 = pricePrecision(r.price), c = view.candles;
-  var csOpts = { upColor: '#00c896', downColor: '#e8754a', borderUpColor: '#00c896', borderDownColor: '#e8754a', wickUpColor: '#00c896', wickDownColor: '#e8754a', priceFormat: { type: 'price', precision: pp1, minMove: Math.pow(10, -pp1) } };
-  if (RESEARCH_MODE_UI) { csOpts.lastValueVisible = true; csOpts.priceLineVisible = true; }
-  var cs = chart.addCandlestickSeries(csOpts);
-  cs.setData(c.map(c75Bar));
-  if (c.some(function (x) { return c75Num(x.volume) && x.volume > 0; })) {
-    var vol = chart.addHistogramSeries({ priceScaleId: 'vol', priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false });
-    chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
-    vol.setData(c.map(c75Vol));
-    var means = trailingVolumeMean(c, H10_BASELINE_BARS), base = []; c.forEach(function (x, i) { if (means[i] != null) base.push({ time: x.time, value: means[i] }); });
-    var vb = chart.addLineSeries({ priceScaleId: 'vol', color: 'rgba(157,163,180,0.55)', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-    vb.setData(base);
-  }
-  c75LiveTag(chart, view);
-  /* the page's chart globals: nothing from a fit is on this chart */
-  detailCS = cs; detailEmaSeries = {}; detailPivotMarkers = []; detailTriggers = {}; detailCandles = c; detailCandlesGrid = null; detailBandsEl = bandsEl;
-  detailResearchSeries = null; detailClipMarks = []; detailResearchDraw = null;
-  var tipOld = document.getElementById(RESEARCH_TIP_ID); if (tipOld) tipOld.style.display = 'none';
-  c75Legend(chart, cs, r, view, wrap);
-  detailOverlay = {};
-  chart.timeScale().fitContent();
-  try { ovl74Attach(chart, cs, r, container); } catch (e9) {}
-  var roD = new ResizeObserver(function (entries) { if (chart !== detailChart) { roD.disconnect(); return; } for (var i = 0; i < entries.length; i++) { chart.applyOptions({ width: entries[i].contentRect.width, height: entries[i].contentRect.height }); chart.timeScale().fitContent(); } }); roD.observe(container);
-}
-/* tags on the chart + the two chip-row buttons' state */
-function c75Chrome(view) {
-  var wrap = document.getElementById('chart-wrap'), tag = document.getElementById('c75-tag'), parts = [];
-  if (view && !view.fit) parts.push(['no channel fit — candles only', 'No rail pair passed the research gates for this coin, so only its candles are drawn: candles from the daily cache; not hash-checked (there is no stored hash for a coin without a fit).']);
-  if (view && view.tf === 'W') parts.push(['weekly view — channel shown on daily only', 'Weekly candles built from the cached daily bars (weeks start Monday 00:00 UTC; the last bar is the current, unfinished week). The channel, rails and plan are a daily fit and are drawn on the daily view only.']);
-  if (wrap && wrap.classList.contains('c75-plain') !== !!(view && view.plain)) wrap.classList.toggle('c75-plain', !!(view && view.plain));   /* hides the static Support / Resistance / Invalidation swatches, which full screen would otherwise show */
-  if (!parts.length || !wrap) { if (tag && tag.parentNode) tag.parentNode.removeChild(tag); }
-  else {
-    c75Css();
-    if (!tag) { tag = document.createElement('div'); tag.id = 'c75-tag'; tag.className = 'c75-tag'; }
-    if (tag.parentNode !== wrap) wrap.appendChild(tag);
-    tag.innerHTML = ''; parts.forEach(function (p) { var s = document.createElement('span'); s.textContent = p[0]; s.title = p[1]; tag.appendChild(s); });
-  }
-  c75Btns();
-}
-function c75Css() {
-  if (document.getElementById('c75-css')) return;
-  var st = document.createElement('style'); st.id = 'c75-css';
-  st.textContent = '#chart-wrap.c75-plain .chart-legend{display:none!important}.c75-tag{position:absolute;left:56px;top:44px;z-index:10;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}.c75-tag span{pointer-events:auto;cursor:help;font-size:10px;font-weight:600;line-height:16px;padding:0 6px;border-radius:3px;color:var(--muted,#9aa3b2);background:rgba(20,22,38,.85);border:1px solid var(--border2,#3a3e5a);white-space:nowrap}' +
-    '.c75-sep{display:inline-block;width:1px;height:14px;background:var(--border2,#3a3e5a);margin:0 4px 0 2px}' +
-    '.c75-ctl{font:inherit;font-size:10px;font-weight:600;padding:2px 8px;border-radius:5px;border:1px solid var(--border2,#3a3e5a);background:rgba(30,32,53,.85);color:var(--text2,#c5c9d8);cursor:pointer;white-space:nowrap}' +
-    '.c75-ctl:hover{border-color:#7b6ef6}.c75-ctl.on{border-color:#f5a623;color:var(--text,#e6e8f0)}.c75-ctl:disabled{opacity:.45;cursor:not-allowed}.c75-ctl .c75-dim{opacity:.45}';
-  document.head.appendChild(st);
-}
-/* the two view buttons, built once with the chip row (ovl74Bar): after the indicator chips, behind a thin divider, before the glossary link.
-   The chip row travels into the full-screen band, so the same two buttons serve full screen. */
-function c75BarBtns(bar) {
-  if (!bar || document.getElementById('chart-tf-btn')) return;
-  c75Css();
-  var sep = document.createElement('span'); sep.className = 'c75-sep'; sep.setAttribute('aria-hidden', 'true'); bar.appendChild(sep);
-  var tb = document.createElement('button'); tb.type = 'button'; tb.id = 'chart-tf-btn'; tb.className = 'c75-ctl'; tb.addEventListener('click', function () { try { c75TfToggle(); } catch (e) {} }); bar.appendChild(tb);
-  var lb = document.createElement('button'); lb.type = 'button'; lb.id = 'chart-live-btn'; lb.className = 'c75-ctl'; lb.addEventListener('click', function () { try { c75LiveToggle(); } catch (e) {} }); bar.appendChild(lb);
-  c75Btns();
-}
-function c75Dis(off) { ['chart-tf-btn', 'chart-live-btn'].forEach(function (id) { var b = document.getElementById(id); if (b && b.disabled !== !!off) b.disabled = !!off; }); }
-function c75Btns() {
-  var w = c75Tf() === 'W', on = c75LiveOn(), st = C75.liveC[c75Key(C75.row)], bad = !!(on && C75.row && st && st.fail && !st.pending);
-  var tb = document.getElementById('chart-tf-btn'), lb = document.getElementById('chart-live-btn');
-  if (tb) {
-    var h = w ? '<span class="c75-dim">D</span> | <b>W</b>' : '<b>D</b> | <span class="c75-dim">W</span>'; if (tb.innerHTML !== h) tb.innerHTML = h;
-    tb.setAttribute('aria-pressed', w ? 'true' : 'false'); tb.setAttribute('aria-label', w ? 'Weekly view' : 'Daily view');
-    tb.title = (w ? 'W - weekly candles' : 'D - daily candles (default)') + '. D: the daily chart with the channel, rails and plan. W: weekly candles built from the cached daily bars (weeks start Monday 00:00 UTC, the last bar is the unfinished week), with the momentum overlays computed on the weekly bars; the channel is a daily fit, so no rails, plan levels or depth layer are drawn in W. Click to switch. Display only.';
-  }
-  if (lb) {
-    var h2 = (on ? 'Live: on' : 'Live: off') + (bad ? ' <span class="c75-lvna" style="color:#f5a623;font-weight:400">· live bar unavailable</span>' : ''); if (lb.innerHTML !== h2) lb.innerHTML = h2;
-    lb.classList.toggle('on', on); lb.setAttribute('aria-pressed', on ? 'true' : 'false');
-    lb.title = (on ? 'Live: on' : 'Live: off (default)') + '. Off: the last candle is the last stored daily bar. On: when a coin is opened, today\'s forming daily bar (and any closed bar later than the stored ones) is fetched from Kraken and added to this chart and its momentum overlays, marked "live". Display only: the channel fit, rails, verdict, plan and table never see it, and nothing is saved.' + (bad ? ' The live bar could not be loaded for this coin (no Kraken pair, or the request failed).' : '') + ' Click to switch.';
-  }
-}
-function c75TfToggle() {
-  C75.tf = c75Tf() === 'W' ? 'D' : 'W';
-  try { sessionStorage.setItem(C75_TF_KEY, C75.tf); } catch (e) {}
-  c75Btns(); c75Rerender();
-}
-function c75LiveToggle() {
-  C75.live = !c75LiveOn();
-  try { sessionStorage.setItem(C75_LIVE_KEY, C75.live ? 'on' : 'off'); } catch (e) {}
-  c75Btns();
-  if (C75.live && c75PanelOn(C75.row)) c75LiveStart(C75.row);
-  c75Rerender();
-}
-/* 75j: one request per coin open (and when Live is switched on). The Kraken pair is the cache bars' own pair ("SOL/usd") sent upper-case
-   without the slash ("SOLUSD") - the form the page's own Kraken ticker call uses. (The depth layer's wsname -> altname table is private to
-   its shared block, which must stay identical to the copy in radar-test.html, so it is not reused here.) */
-function c75LiveStart(r) {
-  if (!c75LiveOn() || !r) return;
-  var src = c75Src(r); if (!src || !ovl74IsDaily(src.win)) return;
-  var k = c75Key(r), st = C75.liveC[k] || (C75.liveC[k] = { res: null, fail: false, pending: 0 });
-  st.pending++;
-  c75LiveFetch(src).then(function (res) { st.res = res; st.fail = false; }, function () { st.res = null; st.fail = true; }).then(function () {
-    st.pending--;
-    if (!c75LiveOn() || !c75PanelOn(r)) return;
-    try { c75Btns(); c75Rerender(); } catch (e) {}
-  });
-}
-function c75LiveFetch(src) {
-  return new Promise(function (resolve, reject) {
-    var ws = src.pair ? String(src.pair).toUpperCase() : '', full = src.full, n = full.length;
-    if (!/^[A-Z0-9.]+\/[A-Z0-9.]+$/.test(ws) || !n) { reject(new Error('no Kraken pair')); return; }
-    var since = n > 1 ? full[n - 2].time : full[n - 1].time - 86400;
-    fetch('https://api.kraken.com/0/public/OHLC?pair=' + encodeURIComponent(ws.replace('/', '')) + '&interval=1440&since=' + since).then(function (resp) { if (!resp || !resp.ok) throw new Error('http ' + (resp && resp.status)); return resp.json(); }).then(function (j) {
-      if (!j || (j.error && j.error.length)) throw new Error('api');
-      var ks = Object.keys(j.result || {}).filter(function (x) { return x !== 'last'; }), rows = ks.length ? j.result[ks[0]] : null;
-      if (!RadarIndicators.mergeLive(full, rows).usable) throw new Error('no usable rows');
-      resolve({ rows: rows, at: Date.now() });
-    }).catch(function (e) { reject(e); });
-  });
-}
-/* 75l: the daily cache file of a row with no research fit - fetched once per coin per session, never on page load */
-function c75FetchPlain(r) {
-  var k = c75Key(r); if (C75.plain[k]) return C75.plain[k].p;
-  var entry = { candles: null, full: null, pair: null, error: null, p: null }; C75.plain[k] = entry;
-  entry.p = (async function () {
-    try {
-      var resp = await fetch('data/cache/' + encodeURIComponent(r.cgId) + '.json');
-      if (!resp || !resp.ok) throw new Error('fetch failed (' + (resp && resp.status) + ')');
-      var j = await resp.json(), raw = (j && Array.isArray(j.ohlcDaily)) ? j.ohlcDaily : [];
-      var all = raw.filter(function (c) { return c && c75Num(c.time) && c.time > 0 && c75Num(c.open) && c75Num(c.high) && c75Num(c.low) && c75Num(c.close) && c.high > 0; });   /* a zero placeholder bar (time 0, all prices 0) is not a candle */
-      if (all.length < C75_MIN) throw new Error('only ' + all.length + ' daily bars (under ' + C75_MIN + ')');
-      var lastRaw = all[all.length - 1];
-      entry.full = all.map(function (c) { return { time: c.time, open: c.open, high: c.high, low: c.low, close: c.close, volume: c.volume }; });
-      entry.candles = all.slice(-C75_WIN).map(function (c) { return { time: c.time, open: c.open, high: c.high, low: c.low, close: c.close, date: c.date, volume: c.volume }; });
-      entry.pair = (lastRaw.venue === 'kraken' && typeof lastRaw.pair === 'string') ? lastRaw.pair : null;
-    } catch (e) {
-      entry.error = (e && e.message) || 'error';
-      try { console.warn('Radar: candles unavailable for ' + r.cgId + ' (no-fit chart) - ' + entry.error); } catch (e2) {}
-    }
-    return entry;
-  })();
-  return entry.p;
-}
-/* called at the end of openDetailNoFit (which has drawn today's panel and placeholder) */
-function c75NoFitOpen(r) {
-  c75Reset(r);
-  if (!r || !r.cgId || !window.LightweightCharts) return;
-  var key = null; try { key = rowKey(r); } catch (e) {}
-  c75FetchPlain(r).then(function (entry) {
-    try { if (C75.row !== r || (selectedKey !== null && key !== null && selectedKey !== key)) return; } catch (e) { return; }
-    var p = document.getElementById('detail-panel'); if (!p || p.style.display === 'none') return;
-    if (entry && entry.candles) { try { c75Render(r); c75LiveStart(r); } catch (e2) { try { console.warn('Radar: no-fit chart failed for ' + r.cgId + ' - ' + (e2 && e2.message)); } catch (e3) {} } }
-    else {
-      var sv = document.querySelector('#detail-chart .state-view');
-      if (sv && !sv.querySelector('.c75-na')) { var d = document.createElement('div'); d.className = 'state-sub c75-na'; d.textContent = 'candles unavailable'; d.title = 'The daily cache file for this coin is missing, unreadable or has under ' + C75_MIN + ' bars.'; sv.appendChild(d); }
-    }
-  });
-}
-/* ===== end item 75-C ===== */
 
 function buildReportHTML(data) {
   var ts = data.timestamp;
@@ -7064,8 +6079,7 @@ window.addEventListener('load', function() {
     setResearchMarks(pat, ids, pill.dataset.color);
   });
   /* item 52l: full screen moves the same chart + its depth controls into an overlay (RDepth52.fs52l); Expand stays independent */
-  document.getElementById('chart-fs-btn').addEventListener('click', function() { if (!detailChart || !window.RDepth52 || !RDepth52.fs52l) return; RDepth52.fs52l.toggle({ host: document.getElementById('chart-wrap'), chart: detailChart }); try { ovl75FsFit(); } catch (e) {}   /* item 75i */ });
-  (function () { var fb = document.getElementById('chart-fit-btn'); if (!fb) return; try { ovl75FitBtn(); } catch (e) {} fb.addEventListener('click', function () { try { ovl75FitToggle(); } catch (e) {} }); })();   /* item 75i */
+  document.getElementById('chart-fs-btn').addEventListener('click', function() { if (!detailChart || !window.RDepth52 || !RDepth52.fs52l) return; RDepth52.fs52l.toggle({ host: document.getElementById('chart-wrap'), chart: detailChart }); });
   document.getElementById('chart-expand-btn').addEventListener('click', function() {
     var wrap = document.getElementById('chart-wrap');
     var btn = document.getElementById('chart-expand-btn');
@@ -7282,7 +6296,7 @@ async function boardFetchCandles(r) {
   var rr = r && r.researchRow, ref = rr && rr.candlesRef;
   if (!ref) return null;
   if (CANDLE_CACHE[r.cgId]) return CANDLE_CACHE[r.cgId];
-  var entry = { candles: null, error: null, full: null };   /* item 75a: full */
+  var entry = { candles: null, error: null };
   CANDLE_CACHE[r.cgId] = entry;
   try {
     var resp = await fetch(ref.path);
@@ -7295,10 +6309,6 @@ async function boardFetchCandles(r) {
     var hex = Array.prototype.map.call(new Uint8Array(digest), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
     if (hex !== ref.sha256) throw new Error('candle cache drift (sha256 mismatch)');
     entry.candles = slice.map(function (c) { return { time: c.time, open: c.open, high: c.high, low: c.low, close: c.close, date: c.date, volume: c.volume }; });
-    /* item 75a: also keep every cached daily bar up to the window's last bar (lean fields) - the momentum overlay overlays compute on it so the
-       window's first bars are not a cold start. Display only; the integrity check above is on the 150-bar slice exactly as before. */
-    try { var lastT75 = slice[slice.length - 1].time; entry.full = full.filter(function (c) { return c && c.time <= lastT75; }).map(function (c) { return { time: c.time, open: c.open, high: c.high, low: c.low, close: c.close, volume: c.volume }; }); } catch (e75) { entry.full = null; }
-    try { var lr75 = slice[slice.length - 1]; entry.pair75 = (lr75 && lr75.venue === 'kraken' && typeof lr75.pair === 'string') ? lr75.pair : null; } catch (e75c) {}   /* item 75-C: volume above feeds the weekly volume bars; the pair is for the live daily bar. Display only. */
   } catch (e) {
     entry.error = e.message;
     try { console.warn('Radar: candles unavailable for ' + r.cgId + ' - ' + e.message); } catch (e2) {}
@@ -7569,10 +6579,8 @@ function openDetailNoFit(r) {
   var tv = $('dp-tv'); if (tv) tv.href = boardTvHref(r); var cg = $('dp-cg'); if (cg) cg.href = 'https://www.coingecko.com/en/coins/' + r.cgId;
   var cf = $('dp-confluence'); if (cf) cf.innerHTML = '';
   if (detailChart) { detailChart.remove(); detailChart = null; }
-  try { ovl75Teardown(); } catch (e75) {}   /* item 75h */
   var ch = $('detail-chart'); if (ch) ch.innerHTML = '<div class="state-view" style="height:100%"><div class="state-title">No research fit</div><div class="state-sub">' + researchAttr(boardNoFitText(r)) + '</div></div>';
   var ohlc = $('dp-ohlc'); if (ohlc && ohlc.parentNode) ohlc.parentNode.removeChild(ohlc);
-  try { c75NoFitOpen(r); } catch (e75c) {}   /* item 75-C (75l): a plain candle chart from the daily cache replaces the placeholder once loaded */
 }
 // Adapt a capture-file coin (from data/latest.json) into radar's result shape.
 // Spreads the stored `detection` channel object and adds coin-level fields; resolves TV link.
