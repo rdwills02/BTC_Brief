@@ -17,7 +17,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = '75.2';
+  var VERSION = '75.3';
   var TSI_WEIGHTS = [0.27793, 0.31173, 0.21420, 0.11474, 0.05193, 0.02044, 0.00696, 0.00195, 0.00035, -0.00004, -0.00009, -0.00006, -0.00003, -0.00002];
 
   function isNum(x) { return typeof x === 'number' && isFinite(x); }
@@ -115,22 +115,30 @@
       if (dir[i] === 1 && dir[i - 1] === -1) turns.push({ i: i, time: timeAt(candles, i), type: 'turnUp' });
       else if (dir[i] === -1 && dir[i - 1] === 1) turns.push({ i: i, time: timeAt(candles, i), type: 'turnDown' });
     }
-    var m = macdLine(close), sigE = ema(m, 9), bells = [], armed = false;
-    for (i = 1; i < n; i++) {
-      if (m[i] == null || sigE[i] == null) { armed = false; continue; }
-      /* item 75-A revision: the bell's cross is "MACD above its signal now and not above it on the previous bar", where a previous bar with no
-         value counts as "not above" (so the first bar that has both values can fire). Found on CAP, whose whole history is 170 bars: the original
-         draws a second bell on the first bar its EMA9 signal exists (2026-07-29). Wherever the previous bar has values this is exactly crossover(). */
-      if (m[i] > sigE[i] && !(m[i - 1] != null && sigE[i - 1] != null && m[i - 1] > sigE[i - 1])) {
-        if (m[i] < 0) armed = true;
-        else { armed = false; bells.push({ i: i, time: timeAt(candles, i), type: 'bell2' }); }
+    /* item 75-B: the count. MACD = EMA12 - EMA26, signal = EMA9(MACD) (SMA-seeded, as everywhere in this file). One counter c runs over the whole
+       series, starting at 0:
+         MACD above its signal AND close above the close 4 bars earlier      -> c += 1; the bar carries the label ((c - 1) mod 9) + 1
+         MACD not above its signal AND close below the close 4 bars earlier  -> c = 0 (reset); no label
+         anything else                                                        -> pause: c unchanged, no label (a bar under the signal that still
+                                                                                 closes above close[4], a bar above the signal that does not, a tie)
+       A bar where MACD, the signal or close[i - 4] has no value changes nothing (c is still 0 at the start of the history).
+       countState = ((c - 1) mod 9) + 1 after the bar's own update, 0 when c is 0 - defined on labelled and paused bars alike.
+       Bell: on the bar where c goes from 0 to 1 - 'bell' (early) when MACD is below zero on that bar, else 'bell2' (trend).
+       stripe = label is 2; stripeState = state is 2. */
+    var m = macdLine(close), sigE = ema(m, 9), bells = [], count = new Array(n), countState = new Array(n), stripe = new Array(n), stripeState = new Array(n), c = 0;
+    for (i = 0; i < n; i++) {
+      count[i] = 0;
+      if (m[i] != null && sigE[i] != null && i >= 4 && close[i] != null && close[i - 4] != null) {
+        var above = m[i] > sigE[i];
+        if (above && close[i] > close[i - 4]) {
+          c++; count[i] = ((c - 1) % 9) + 1;
+          if (c === 1) bells.push({ i: i, time: timeAt(candles, i), type: m[i] < 0 ? 'bell' : 'bell2' });
+        } else if (!above && close[i] < close[i - 4]) c = 0;
       }
-      if (armed) {
-        if (!(m[i] > sigE[i])) armed = false;
-        else if (i >= 4 && close[i] != null && close[i - 4] != null && close[i] > close[i - 4]) { bells.push({ i: i, time: timeAt(candles, i), type: 'bell' }); armed = false; }
-      }
+      countState[i] = c > 0 ? ((c - 1) % 9) + 1 : 0;
+      stripe[i] = count[i] === 2; stripeState[i] = countState[i] === 2;
     }
-    return { line: line, dir: dir, turns: turns, macd: m, signalEma9: sigE, bells: bells };
+    return { line: line, dir: dir, turns: turns, macd: m, signalEma9: sigE, bells: bells, count: count, countState: countState, stripe: stripe, stripeState: stripeState };
   }
 
   /* 3. Dynamic ATR: one ratcheting trail. p = previous trail (0 before the first bar that has an ATR), sl = mult * ATR(len). */
@@ -302,7 +310,7 @@
       version: VERSION, n: n,
       window: { n: n, fullN: full.length, prefix: prefix, warmup: warm, warmBars: WARM, source: src },
       signalLine: { macd: cut(D.signalLine.macd), signal: cut(D.signalLine.signal), events: evs(D.signalLine.events) },
-      trend: { line: cut(D.trend.line), dir: cut(D.trend.dir), turns: evs(D.trend.turns), macd: cut(D.trend.macd), signalEma9: cut(D.trend.signalEma9), bells: evs(D.trend.bells) },
+      trend: { line: cut(D.trend.line), dir: cut(D.trend.dir), turns: evs(D.trend.turns), macd: cut(D.trend.macd), signalEma9: cut(D.trend.signalEma9), bells: evs(D.trend.bells), count: cut(D.trend.count), countState: cut(D.trend.countState), stripe: cut(D.trend.stripe), stripeState: cut(D.trend.stripeState) },
       atr: { fast: cut(D.atr.fast), slow: cut(D.atr.slow), events: evs(D.atr.events) },
       tsi: { x: cut(D.tsi.x), line: cut(D.tsi.line), signal: cut(D.tsi.signal), hull: cut(D.tsi.hull), state: cut(D.tsi.state), events: evs(D.tsi.events) },
       eri: { k: cut(D.eri.k), mid: cut(D.eri.mid), upper: cut(D.eri.upper), lower: cut(D.eri.lower), arrows: evs(D.eri.arrows), blocks: blocks, boxes: boxes, blocksApprox: D.eri.blocksApprox, liveCount: live },

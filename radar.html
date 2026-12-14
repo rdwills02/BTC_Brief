@@ -5623,15 +5623,16 @@ function buildChart(r) {
    - "Fit: plan | Fit: candles" (item 75i) is at the end of this block.
    - Daily candles only: on a 4-day chart the chips are shown disabled and nothing is drawn (no silent resampling). */
 var OVL74_KEY = 'radar.ovl74.chips';
+var OVL75_COUNT_MIN_BS = 6;   /* item 75-B: count digits are drawn only at a bar spacing of at least this many px */
 var OVL75_FIT_KEY = 'radar.fit75';
 var OVL75_PANE_H = 170, OVL75_PANE_H_FS = 200, OVL75_PRICE_MIN_FS = 320, OVL75_WARM = 60, OVL75_FIT_MARGIN = [0.04, 0.08];
 var OVL74_NOTE = "Radar's own calculation - display only.";
 var OVL74_DEFS = [
-  { key: 'trend', label: 'Trend Line', lower: false, tip: 'Trend Line (Trend Pro): a slow trend line on the price chart (a Hull-style average built from Wilder averages), green while it rises and red while it falls. Bells: 🔔 = MACD crossed above its 9-bar EMA signal below zero and the close then rose above the close 4 bars earlier; 🛎 = the same cross at or above zero (this second bell matches the original on about 93% of cases).' },
+  { key: 'trend', label: 'Trend Line', lower: false, tip: 'Trend Line (Trend Pro): a slow trend line on the price chart (a Hull-style average built from Wilder averages), green while it rises and red while it falls. Count: every bar with MACD above its 9-bar EMA signal that closes above the close 4 bars earlier is numbered, 1 to 9 and then 1 again; the count starts over only after a bar with MACD at or under its signal that closes below the close 4 bars earlier, and any other bar just pauses it. Bells: the bar numbered 1 at the start of a count rings - 🔔 (early) if MACD is below zero on that bar, 🛎 (trend) if it is at or above zero. The bar numbered 2 gets a light green band. The numbers are drawn above the candles when the chart is zoomed in enough to read them (full screen, or fewer bars in view); the readout always shows the count.' },
   { key: 'atr', label: 'ATR Trails', lower: false, tip: 'ATR Trails (Dynamic ATR): two ratcheting trailing stops. Solid line = slow trail (3 x ATR 10); lighter line = fast trail (0.5 x ATR 5). Both are green and the area between them is shaded green while the fast trail is above the slow one (long), red while below (short). Entry = the fast trail moves above the slow one; Exit = it moves below. The original\'s special yellow / blue candles are not drawn.' },
   { key: 'eri', label: 'Reversal Arrows', lower: false, tip: 'Reversal Arrows (ERI PRO): arrows where a 5-bar closes-only stochastic turns back up through 20 (or down through 80) after being deep (10 / 90; the stronger "ideal" arrows after 3 / 97) with the close inside the Keltner channel (EMA 20 +/- 1 x ATR 10, drawn dashed). Boxes = price gaps left by an unusually large candle that are still live (bullish green, bearish red), drawn from the bar before the gap formed to 5 bars after it and split at the midpoint; a block is removed, and no longer drawn, once price trades back through its bottom. Blocks are approximate: the cached history may not reach the coin\'s first bar and the size test uses a whole-history mean.' },
-  { key: 'sig', label: 'MACD Cross', lower: true, tip: 'MACD Cross (Signal Line Pro; own pane): MACD (EMA 12 - EMA 26) and its signal, a 9-bar SIMPLE average of MACD. Dots mark where MACD crosses the signal (green up, red down).' },
-  { key: 'tsi', label: 'Stochastic Wave', lower: true, tip: 'Stochastic Wave (TSI PRO; own pane, 0-100): a smoothed 14-bar closes-only stochastic and its 3-bar EMA signal, with lines at 20 and 80 and shaded zones under 20 and over 80. A dot on the line is green when the line is above its signal and the Hull MA 13 is rising, red when below and falling. OS = green under 20 (oversold alert); OB = red over 80 (overbought alert); a run of consecutive alert bars is marked once, at its first bar.' },
+  { key: 'sig', label: 'MACD Cross', lower: true, tip: 'MACD Cross (Signal Line Pro; own pane): MACD (EMA 12 - EMA 26) and its signal, a 9-bar SIMPLE average of MACD. Dots mark where MACD crosses the signal (green up, red down). A light green band marks every bar on which the Trend Line count stands at 2, including bars where it is paused at 2 (shown whether or not the Trend Line chip is on).' },
+  { key: 'tsi', label: 'Stochastic Wave', lower: true, tip: 'Stochastic Wave (TSI PRO; own pane, 0-100): a smoothed 14-bar closes-only stochastic and its 3-bar EMA signal, with lines at 20 and 80 and shaded zones under 20 and over 80. A dot on the line is green when the line is above its signal and the Hull MA 13 is rising, red when below and falling. OS = green under 20 (oversold alert); OB = red over 80 (overbought alert); a run of consecutive alert bars is marked once, at its first bar. A light green band marks every bar on which the Trend Line count stands at 2, including bars where it is paused at 2 (shown whether or not the Trend Line chip is on).' },
   { key: 'rsi', label: 'Smoothed RSI', lower: true, tip: 'Smoothed RSI (RSI PRO; own pane, 0-100): a lightly smoothed RSI 14 (2-bar EMA) and its 14-bar simple average, with levels at 30 / 50 / 70. The original\'s divergence circles are not reproduced.' },
   { key: 'scr', label: 'Daily Arrow', lower: false, tip: 'Daily Arrow (Screener D), daily only: StochRSI (14, 14, 3, 3) - up when K is above D. Shown as a "D" badge next to the price in the pane header. The weekly, 4h and 1h arrows are not shown (this page holds daily candles only).' }
 ];
@@ -5782,9 +5783,18 @@ function ovl75Base(chart, t0) {
 }
 /* x pixel of window bar i (bar centre) on a chart; i may be negative or past the last bar */
 function ovl75X(chart, base, i) { try { var x = chart.timeScale().logicalToCoordinate(base + i); return (typeof x === 'number' && isFinite(x)) ? x : null; } catch (e) { return null; } }
-/* price-pane drawing: ATR Trails fill, ERI block boxes (under the candles); bells (over them) */
+/* price-pane drawing: count bands (item 75-B), ATR Trails fill, ERI block boxes (under the candles); count digits (item 75-B) and bells (over them) */
+/* item 75-B: light green vertical bands, one bar wide and the full pane height, on the bars flagged in `flags` (drawn from a 'bottom' primitive view, so behind the data) */
+function ovl75Bands(ctx, size, ch, base, flags) {
+  if (!flags || !flags.length) return;
+  var xa = ovl75X(ch, base, 0), xb = ovl75X(ch, base, 1), bs = (xa != null && xb != null && Math.abs(xb - xa) > 0) ? Math.abs(xb - xa) : 6, w = Math.max(1, Math.round(bs));
+  ctx.save(); ctx.fillStyle = 'rgba(47,211,160,0.14)';
+  for (var i = 0; i < flags.length; i++) { if (flags[i] !== true) continue; var x = ovl75X(ch, base, i); if (x == null || x < -w || x > size.width + w) continue; ctx.fillRect(Math.round(x - w / 2), 0, w, size.height); }
+  ctx.restore();
+}
 function ovl75PriceBottom(m, ctx, size) {
   if (!ovl74Live(m)) return;
+  if (m.parts.trend) { try { ovl75Bands(ctx, size, m.chart, ovl75Base(m.chart, m.candles[0].time), ovl74Data(m).trend.stripe); } catch (e75b) {} }   /* item 75-B: the bar numbered 2 */
   var D = ovl74Data(m), ch = m.chart, cs = m.cs, base = ovl75Base(ch, m.candles[0].time), n = m.candles.length, i;
   var Y = function (p) { var y = cs.priceToCoordinate(p); return (typeof y === 'number' && isFinite(y)) ? y : null; };
   if (m.parts.atr) {
@@ -5819,11 +5829,17 @@ function ovl75PriceTop(m, ctx, size) {
   if (!ovl74Live(m) || !m.parts.trend) return;
   var D = ovl74Data(m), ch = m.chart, base = ovl75Base(ch, m.candles[0].time), px = m.fs ? 17 : 14;
   var xa = ovl75X(ch, base, 0), xb = ovl75X(ch, base, 1), bs = (xa != null && xb != null) ? Math.abs(xb - xa) : 6;
-  ctx.save(); ctx.font = px + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  var cnt = D.trend.count, cpx = m.fs ? 13 : 11;
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  /* item 75-B: the count label, a small digit just above the candle's high (above the library's own markers when the bar has any) */
+  var cshow = !!cnt && bs >= OVL75_COUNT_MIN_BS;   /* digits only when the bars are wide enough to read them; re-evaluated on every draw, so zooming / full screen / resizing shows and hides them */
+  if (cshow) { ctx.font = '600 ' + cpx + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'; ctx.fillStyle = 'rgba(47,211,160,0.8)';
+    for (var ci = 0; ci < cnt.length && ci < m.candles.length; ci++) { if (!(cnt[ci] > 0)) continue; var cx = ovl75X(ch, base, ci), cy = m.cs.priceToCoordinate(m.candles[ci].high); if (cx == null || cx < -20 || cx > size.width + 20 || typeof cy !== 'number' || !isFinite(cy)) continue; ctx.fillText(String(cnt[ci]), cx, Math.max(cpx + 1, cy - ovl75AboveReach(m, ci, bs) + 1)); } }
+  ctx.font = px + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
   D.trend.bells.forEach(function (e) {
     var c = m.candles[e.i]; if (!c) return;
     var x = ovl75X(ch, base, e.i), y = m.cs.priceToCoordinate(c.high); if (x == null || typeof y !== 'number' || !isFinite(y)) return;
-    y = Math.max(px + 2, y - ovl75AboveReach(m, e.i, bs));
+    y = Math.max(px + 2, y - ovl75AboveReach(m, e.i, bs) - (cshow && cnt[e.i] > 0 ? cpx + 1 : 0));   /* item 75-B: a bell sits above its bar's count digit (when digits are drawn) */
     ctx.fillStyle = e.type === 'bell' ? '#f5c542' : '#d9a441'; ctx.fillText(e.type === 'bell' ? '🔔' : '🛎', x, y);
   });
   ctx.restore();
@@ -5922,6 +5938,7 @@ function ovl75PaneCreate(m, key) {
     lvl(r1, 30); lvl(r1, 50, 3); lvl(r1, 70); p.main = r1; p.vals = D.rsi.line;
   }
   p.prim = ovl75Prim(function (ctx, size) {
+    if (key === 'sig' || key === 'tsi') { try { ovl75Bands(ctx, size, ch, 0, D.trend.stripeState); } catch (e75b) {} }   /* item 75-B: bars where the Trend Line count stands at 2 (first, so under the zones and lines) */
     if (zones) zones.forEach(function (z) { var ya = p.main.priceToCoordinate(z[0]), yb = p.main.priceToCoordinate(z[1]); if (typeof ya === 'number' && typeof yb === 'number' && isFinite(ya) && isFinite(yb)) { ctx.fillStyle = z[2]; ctx.fillRect(0, Math.min(ya, yb), size.width, Math.abs(ya - yb)); } });
   }, key !== 'tsi' ? null : function (ctx) {
     /* one dot per bar on the TSI line: green / red by the bar state, none when neutral */
@@ -6124,8 +6141,9 @@ function ovl74Readout(m, i) {
   out.push(sp('m', dstr + (c && c.live === true ? ' (live bar)' : ''), 'The bar these values belong to.' + (m.wk75 ? ' Weekly bar: the date is the Monday the week starts on (UTC).' : '') + (c && c.live === true ? ' This bar is still forming (Live: on).' : '')));   /* item 75-C */
   var wi = D.window || {}; if (typeof wi.prefix === 'number' && wi.prefix < OVL75_WARM) out.push(sp('m', 'history starts ' + wi.prefix + ' bars before this chart', 'The daily history these indicators are computed on begins ' + wi.prefix + ' bars before the first bar shown. Every mark that computes is drawn.'));
   if (on('trend')) {
+    var cl75 = D.trend.count ? D.trend.count[i] : 0, cs75 = D.trend.countState ? D.trend.countState[i] : 0, cn75 = cl75 > 0 ? ' count ' + cl75 : (cs75 > 0 ? ' count ' + cs75 + ' (paused)' : '');   /* item 75-B */
     var dir = D.trend.dir[i], bl = at(D.trend.bells).map(function (e) { return e.type === 'bell' ? ' 🔔' : ' 🛎'; }).join(''), tn = at(D.trend.turns).map(function (e) { return e.type === 'turnUp' ? ' turned up' : ' turned down'; }).join('');
-    out.push(sp(dir === 1 ? 'g' : dir === -1 ? 'r' : '', 'Trend ' + f(D.trend.line[i]) + (dir === 1 ? ' rising' : dir === -1 ? ' falling' : '') + tn + bl, 'Trend Line line value, its direction, and any bell on this bar.'));
+    out.push(sp(dir === 1 ? 'g' : dir === -1 ? 'r' : '', 'Trend ' + f(D.trend.line[i]) + (dir === 1 ? ' rising' : dir === -1 ? ' falling' : '') + tn + bl + cn75, 'Trend Line line value, its direction, any bell on this bar, and the count: the number on this bar, or the number the count is paused at (bars with MACD above its signal that close above the close 4 bars earlier are numbered 1 to 9, then 1 again).'));
   }
   if (on('atr')) { var ae = at(D.atr.events).map(function (e) { return e.type === 'entry' ? ' Entry' : ' Exit'; }).join(''), as = m.parts.atr.st ? m.parts.atr.st[i] : null; out.push(sp(as === 1 ? 'g' : as === -1 ? 'r' : '', 'ATR slow ' + f(D.atr.slow[i]) + ' / fast ' + f(D.atr.fast[i]) + (as === 1 ? ' long' : as === -1 ? ' short' : '') + ae, 'ATR Trails slow and fast trailing-stop values; long while the fast trail is above the slow one, short while below; Entry / Exit when the fast trail crosses the slow one on this bar.')); }
   if (on('eri')) {

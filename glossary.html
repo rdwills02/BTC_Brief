@@ -408,6 +408,7 @@ main { padding: 28px 36px; max-width: 860px; }
     <div class="nav-section">Momentum overlays</div>
     <a href="#momentum-overlays" class="nav-link">Overview</a>
     <a href="#m-ovl-trend" class="nav-link">Trend Line &amp; bells</a>
+    <a href="#m-ovl-count" class="nav-link">Count &amp; green bands</a>
     <a href="#m-ovl-atr" class="nav-link">ATR Trails</a>
     <a href="#m-ovl-reversal" class="nav-link">Reversal Arrows</a>
     <a href="#m-ovl-macd" class="nav-link">MACD Cross</a>
@@ -1095,7 +1096,15 @@ main { padding: 28px 36px; max-width: 860px; }
         <span class="metric-name">Trend Line, Early bell and Trend bell</span>
         <span class="metric-lens-tag">Momentum overlays</span>
       </div>
-      <p class="metric-desc"><strong>A smoothed trend line with two kinds of bell.</strong> (Trend Pro) The line is drawn on the price chart, green while it is rising and red while it is falling; the bar where it changes colour is a trend turn. An <strong>Early bell &#128276;</strong> marks momentum turning up from below zero: MACD has crossed above its signal line while still negative and price has then closed above its close of four bars earlier. A <strong>Trend bell &#128718;</strong> marks the same cross happening when MACD is already at or above zero. The readout shows the line&rsquo;s value and whether it is rising or falling. <em>Known limit:</em> the Trend bell is approximate on a small share of bars.</p>
+      <p class="metric-desc"><strong>A smoothed trend line with two kinds of bell.</strong> (Trend Pro) The line is drawn on the price chart, green while it is rising and red while it is falling; the bar where it changes colour is a trend turn. A bell marks the first bar of a new <a href="#m-ovl-count">momentum count</a>: an <strong>Early bell &#128276;</strong> when MACD is still below zero on that bar (momentum turning up early), a <strong>Trend bell &#128718;</strong> when MACD is already at or above zero. The readout shows the line&rsquo;s value, whether it is rising or falling, and the current count.</p>
+    </div>
+
+    <div class="metric-entry" id="m-ovl-count">
+      <div class="metric-header">
+        <span class="metric-name">Momentum count (1&ndash;9) and green bands</span>
+        <span class="metric-lens-tag">Momentum overlays</span>
+      </div>
+      <p class="metric-desc"><strong>A running count of bars where momentum and price agree, shown with the Trend Line.</strong> (Trend Pro count) Each bar where MACD is above its signal line <em>and</em> the close is above the close four bars earlier gets the next number, 1 to 9, then starts again at 1. A bar that does not qualify gets no number and the count simply waits; it resets to zero only on a bar where MACD is below its signal line and the close is below the close four bars earlier. The first number of a new count carries a bell. The small numbers above the candles appear when the chart is zoomed in or in full screen; the readout always shows the count, with <em>(paused)</em> while it is waiting. <strong>Green bands:</strong> on the price chart a light green band marks the bar numbered 2, the first confirmation after a bell. In the MACD Cross and Stochastic Wave panes the band covers every bar while the count is standing at 2, including bars where it is waiting.</p>
     </div>
 
     <div class="metric-entry" id="m-ovl-atr">
@@ -1119,7 +1128,7 @@ main { padding: 28px 36px; max-width: 860px; }
         <span class="metric-name">MACD Cross</span>
         <span class="metric-lens-tag">Momentum overlays</span>
       </div>
-      <p class="metric-desc"><strong>MACD with its signal line, in its own pane.</strong> (Signal Line Pro) MACD is the gap between a faster and a slower average of price; the signal line is a short average of MACD. A <strong>green dot</strong> marks MACD crossing above the signal line (bullish cross) and a <strong>red dot</strong> marks it crossing below (bearish cross). Crosses below the zero line happen early in a move; crosses above it happen with the trend already up. The readout shows both values.</p>
+      <p class="metric-desc"><strong>MACD with its signal line, in its own pane.</strong> (Signal Line Pro) MACD is the gap between a faster and a slower average of price; the signal line is a short average of MACD. A <strong>green dot</strong> marks MACD crossing above the signal line (bullish cross) and a <strong>red dot</strong> marks it crossing below (bearish cross). A light green band marks bars where the <a href="#m-ovl-count">momentum count</a> stands at 2. Crosses below the zero line happen early in a move; crosses above it happen with the trend already up. The readout shows both values.</p>
     </div>
 
     <div class="metric-entry" id="m-ovl-wave">
@@ -1127,7 +1136,7 @@ main { padding: 28px 36px; max-width: 860px; }
         <span class="metric-name">Stochastic Wave (OB / OS)</span>
         <span class="metric-lens-tag">Momentum overlays</span>
       </div>
-      <p class="metric-desc"><strong>A smoothed 0&ndash;100 momentum oscillator with a signal line, in its own pane.</strong> (TSI PRO) Readings above 80 (red zone) are stretched to the upside and readings below 20 (green zone) to the downside. Each bar&rsquo;s dot is green when the line is above its signal and a companion moving average is rising, red in the opposite case, and absent when the two disagree. <strong>OS</strong> (oversold) marks a green state while the line is below 20; <strong>OB</strong> (overbought) marks a red state while it is above 80. A run of consecutive OB or OS bars is marked once, at its first bar. The readout shows line, signal and state.</p>
+      <p class="metric-desc"><strong>A smoothed 0&ndash;100 momentum oscillator with a signal line, in its own pane.</strong> (TSI PRO) Readings above 80 (red zone) are stretched to the upside and readings below 20 (green zone) to the downside. Each bar&rsquo;s dot is green when the line is above its signal and a companion moving average is rising, red in the opposite case, and absent when the two disagree. <strong>OS</strong> (oversold) marks a green state while the line is below 20; <strong>OB</strong> (overbought) marks a red state while it is above 80. A run of consecutive OB or OS bars is marked once, at its first bar. A light green band marks bars where the <a href="#m-ovl-count">momentum count</a> stands at 2. The readout shows line, signal and state.</p>
     </div>
 
     <div class="metric-entry" id="m-ovl-rsi">
