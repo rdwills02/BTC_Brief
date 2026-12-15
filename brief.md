@@ -3,7 +3,7 @@ BTC $85,961 🟡 NEUTRAL (LOW) · BAH $68.61 🟢 TOO EARLY (prior close 10/05)
 BTC flat vs yesterday, rejected at $87K; ⚡ LTH SOPR jumped to 1.344 (>1.3 threshold) but only 4/8 lenses fresh. BAH +1.87% Monday, drawdown recovered 21.3%, no shares to sell until June 2027.
 
 🟡 NEUTRAL ALIGNMENT — 🟢 1/8 Bullish | 🟡 7/8 Neutral | 🔴 0/8 Bearish
-Fresh-data lenses: 4/8 (Macro, Technical, Woo, Brandt) → confidence capped LOW (≤4 fresh)
+Fresh-data lenses: 4/8 (Macro, Fogle, Woo, Brandt) → confidence capped LOW (≤4 fresh)
 ⚡ BTC COMPOSITE: NEUTRAL | Confidence: LOW
 
 💰 PRICE
@@ -61,7 +61,7 @@ Source: https://newhedge.io/bitcoin/long-term-holder-sopr [live page — retriev
    Finding: No dated statement retrieved. ❓ Source: date unverified this pass
    vs Prior: ➡️
 
-🟡 5. MULTI-TIMEFRAME TECHNICAL
+🟡 5. FOGLE TECHNICAL
    Finding: ~14.6% above 200-day MA [→ Glossary](https://rdwills02.github.io/BTC_Brief/glossary.html); capped at $87K (3rd+ rejection); RSI 65. Bitcoin Dominance [→ Glossary](https://rdwills02.github.io/BTC_Brief/glossary.html) ❓ not re-pulled.
    Source: https://www.coindesk.com/price/bitcoin [live page — retrieved 10/06/2026]
    vs Prior: ➡️
@@ -93,7 +93,7 @@ Source: https://newhedge.io/bitcoin/long-term-holder-sopr [live page — retriev
 2. Macro/Liquidity: 🟡 ⭐2× fresh
 3. Adoption/Reserve: 🟡 ⏸️ (0.5×)
 4. Wright: 🟡 ⏸️ (0.5×)
-5. Multi-Timeframe Technical: 🟡 fresh
+5. Fogle Technical: 🟡 fresh
 6. Villaverde: 🟡 ⏸️ (0.5×)
 7. Woo On-Chain: 🟢 ⭐2× fresh
 8. Brandt Classical: 🟡 fresh
