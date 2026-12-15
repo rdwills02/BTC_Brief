@@ -1,10 +1,27 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-15T03:08:00Z",
-  "lastSuccessfulScanAt": "2026-12-15T03:08:00Z",
+  "generatedAt": "2026-12-15T04:12:00Z",
+  "lastSuccessfulScanAt": "2026-12-15T04:12:00Z",
   "coverage": "ok",
   "coverageNote": null,
   "events": [
+    {
+      "eventId": "binancecoin:exchange-listing:2026-12-15",
+      "revision": 1,
+      "cgId": "binancecoin",
+      "symbol": "BNB",
+      "headline": "Upbit lists BNB on KRW, BTC and USDT markets (trading from 04:00 UTC Dec 15), per Upbit's new-market-support notice",
+      "eventClass": "exchange listing - Upbit (KRW/BTC/USDT)",
+      "direction": "up",
+      "relevance": "Upbit is South Korea's largest exchange; a KRW market for BNB opens direct won-denominated demand. Reported day-one price reaction in BNB was muted while smaller co-listings (BANK, ZEST) jumped.",
+      "sourceUrl": "https://www.tokenpost.com/news/business/75062",
+      "sourceName": "TokenPost (Upbit notice also relayed by PANews, Coinfomania, CoinOtag, PopaRecon)",
+      "publishedAt": "2026-12-15T02:26:00Z",
+      "firstDetectedAt": "2026-12-15T04:12:00Z",
+      "materialUpdateAt": null,
+      "highlightUntil": "2026-12-16T04:12:00Z",
+      "evidence": "verified"
+    },
     {
       "eventId": "binancecoin:network-upgrade:2026-12-07",
       "revision": 2,
