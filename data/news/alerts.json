@@ -1,10 +1,27 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T15:09:00Z",
-  "lastSuccessfulScanAt": "2026-12-16T15:09:00Z",
+  "generatedAt": "2026-12-16T16:12:00Z",
+  "lastSuccessfulScanAt": "2026-12-16T16:12:00Z",
   "coverage": "ok",
   "coverageNote": null,
   "events": [
+    {
+      "eventId": "morpho:upgrade-shipped:2026-12-16",
+      "revision": 1,
+      "cgId": "morpho",
+      "symbol": "MORPHO",
+      "headline": "Morpho Vaults can now allocate to Morpho Midnight fixed-rate markets, opening $5B+ of vault deposits to fixed-rate lending",
+      "eventClass": "upgrade shipped - Midnight Adapter live (Vaults can allocate to fixed-rate Midnight)",
+      "direction": "up",
+      "relevance": "Midnight Adapter shipped per Morpho's own blog: vault deposits (>$5B) can now post fixed-rate orders on Midnight, a new demand and fee path for the protocol that MORPHO governs; adapter had been 'Q4 2026' guidance, now live.",
+      "sourceUrl": "https://morpho.org/blog/morpho-vaults-can-now-allocate-to-morpho-midnight",
+      "sourceName": "Morpho blog (also Crypto Briefing)",
+      "publishedAt": "2026-12-16T13:07:02Z",
+      "firstDetectedAt": "2026-12-16T16:12:00Z",
+      "materialUpdateAt": null,
+      "highlightUntil": "2026-12-17T16:12:00Z",
+      "evidence": "verified"
+    },
     {
       "eventId": "binancecoin:exchange-listing:2026-12-15",
       "revision": 1,
@@ -71,23 +88,6 @@
       "firstDetectedAt": "2026-12-03T12:15:00Z",
       "materialUpdateAt": null,
       "highlightUntil": "2026-12-04T12:15:00Z",
-      "evidence": "verified"
-    },
-    {
-      "eventId": "binancecoin:index-inclusion:2026-12-01",
-      "revision": 1,
-      "cgId": "binancecoin",
-      "symbol": "BNB",
-      "headline": "Nasdaq CME Crypto Index reconstitution adds BNB (with AVAX, HBAR, LTC, SUI), effective Dec 1, 2026 (CF Benchmarks)",
-      "eventClass": "fund/index inclusion - Nasdaq CME Crypto Index adds BNB",
-      "direction": "up",
-      "relevance": "BNB became an index constituent on Dec 1, so products tracking the Nasdaq CME Crypto Index must hold it; weight not published in the announcement text.",
-      "sourceUrl": "https://www.cfbenchmarks.com/blog/nasdaq-crypto-index-family-reconstitution-announcement-10",
-      "sourceName": "CF Benchmarks",
-      "publishedAt": "2026-11-16T00:00:00Z",
-      "firstDetectedAt": "2026-12-02T15:15:00Z",
-      "materialUpdateAt": null,
-      "highlightUntil": "2026-12-03T15:15:00Z",
       "evidence": "verified"
     }
   ]
