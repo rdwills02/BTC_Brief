@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T20:12:00Z",
-  "lastSuccessfulScanAt": "2026-12-18T20:12:00Z",
-  "coverage": "partial",
-  "coverageNote": "Per-coin headline feed failed for MORPHO, BNB and HYPE this hour; backfilled with web search.",
+  "generatedAt": "2026-12-18T21:12:00Z",
+  "lastSuccessfulScanAt": "2026-12-18T21:12:00Z",
+  "coverage": "ok",
+  "coverageNote": null,
   "events": [
     {
       "eventId": "morpho:upgrade-shipped:2026-12-16",
@@ -71,6 +71,57 @@
       "firstDetectedAt": "2026-12-05T00:14:00Z",
       "materialUpdateAt": null,
       "highlightUntil": "2026-12-06T00:14:00Z",
+      "evidence": "verified"
+    },
+    {
+      "eventId": "morpho:integration:2026-12-03",
+      "revision": 1,
+      "cgId": "morpho",
+      "symbol": "MORPHO",
+      "headline": "Tether: USDT is now live on Morpho Midnight for fixed-rate fintech lending",
+      "eventClass": "integration - Tether USDT live on Morpho Midnight",
+      "direction": "up",
+      "relevance": "Largest stablecoin added as a Midnight loan asset (Tether-announced); early activity thin, MORPHO token not directly involved.",
+      "sourceUrl": "https://crypto.news/tether-usdt-morpho-midnight-fixed-rate-lending/",
+      "sourceName": "crypto.news (Tether on X)",
+      "publishedAt": "2026-12-03T11:08:00Z",
+      "firstDetectedAt": "2026-12-03T12:15:00Z",
+      "materialUpdateAt": null,
+      "highlightUntil": "2026-12-04T12:15:00Z",
+      "evidence": "verified"
+    },
+    {
+      "eventId": "binancecoin:index-inclusion:2026-12-01",
+      "revision": 1,
+      "cgId": "binancecoin",
+      "symbol": "BNB",
+      "headline": "Nasdaq CME Crypto Index reconstitution adds BNB (with AVAX, HBAR, LTC, SUI), effective Dec 1, 2026 (CF Benchmarks)",
+      "eventClass": "fund/index inclusion - Nasdaq CME Crypto Index adds BNB",
+      "direction": "up",
+      "relevance": "BNB became an index constituent Dec 1; weight not published.",
+      "sourceUrl": "https://www.cfbenchmarks.com/blog/nasdaq-crypto-index-family-reconstitution-announcement-10",
+      "sourceName": "CF Benchmarks",
+      "publishedAt": "2026-11-16T00:00:00Z",
+      "firstDetectedAt": "2026-12-02T15:15:00Z",
+      "materialUpdateAt": null,
+      "highlightUntil": "2026-12-03T15:15:00Z",
+      "evidence": "verified"
+    },
+    {
+      "eventId": "hyperliquid:etf-precursor:2026-11-19",
+      "revision": 2,
+      "cgId": "hyperliquid",
+      "symbol": "HYPE",
+      "headline": "Fidelity confirms it filed the Fidelity Hyperliquid Fund Delaware statutory trust on Nov 19; declines to say whether a spot HYPE ETF is planned (The Block)",
+      "eventClass": "ETF precursor - Fidelity Hyperliquid Fund Delaware statutory trust",
+      "direction": "up",
+      "relevance": "Counterparty-confirmed HYPE fund vehicle; not an SEC ETF filing at the time.",
+      "sourceUrl": "https://www.theblock.co/news/markets/2026-12-01-fidelity-confirms-hyperliquid-fund-trust-filing-quiet-spot-hype-etf-plans-448272",
+      "sourceName": "The Block",
+      "publishedAt": "2026-12-01T14:22:00Z",
+      "firstDetectedAt": "2026-12-01T15:20:00Z",
+      "materialUpdateAt": "2026-12-01T16:28:00Z",
+      "highlightUntil": "2026-12-02T18:10:03Z",
       "evidence": "verified"
     }
   ]
